@@ -1,0 +1,4789 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="cjs 的运筹优化作品集与学习笔记，收录求解器实现、实验数据和建模方法。">
+      
+      
+        <meta name="author" content="cjs">
+      
+      
+        <link rel="canonical" href="https://fengmaker.github.io/my-website/%E8%BF%90%E7%AD%B9%E4%BC%98%E5%8C%96/%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E7%AB%9E%E8%B5%9B%E8%AE%AD%E7%BB%83/CodeCraft/2022-2023%E6%BA%90%E7%A0%81%E7%B2%BE%E8%AF%BB/">
+      
+      
+        <link rel="prev" href="../../AHC%E4%B8%8E%E8%BF%90%E7%AD%B9%E4%BC%98%E5%8C%96/">
+      
+      
+        <link rel="next" href="../AHC_TRANSFER_TRAINING/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+    
+    
+      
+        <title>2022—2023 CodeCraft 深读：从流量尾部优化到机器人闭环 - cjs · 运筹优化</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#20222023-codecraft" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../../../.." title="cjs · 运筹优化" class="md-header__button md-logo" aria-label="cjs · 运筹优化" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            cjs · 运筹优化
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              2022—2023 CodeCraft 深读：从流量尾部优化到机器人闭环
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="deep-purple"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="deep-purple"  aria-label="跟随系统配色"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="跟随系统配色" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="分享" aria-label="分享" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fengmaker/my-website" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../.." class="md-tabs__link">
+          
+  
+  
+    
+  
+  作品集
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../../../../index/or_index/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  运筹优化
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../../index/algorithm_introduction/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  算法笔记
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../../%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  个人成长
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../.." title="cjs · 运筹优化" class="md-nav__button md-logo" aria-label="cjs · 运筹优化" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    cjs · 运筹优化
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fengmaker/my-website" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../.." class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    作品集
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运筹优化
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    运筹优化
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学习地图
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    学习地图
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../index/or_index/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运筹优化知识库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../%E5%AD%A6%E4%B9%A0%E5%9C%B0%E5%9B%BE/%E7%B3%BB%E7%BB%9F%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统学习路线
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../%E5%AD%A6%E4%B9%A0%E5%9C%B0%E5%9B%BE/%E9%97%AE%E9%A2%98%E7%AE%97%E6%B3%95%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    问题—算法索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA%E4%B8%8E%E5%BB%BA%E6%A8%A1/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 · 基础理论与建模
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    01 · 基础理论与建模
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%8E%E5%AF%B9%E5%81%B6/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数学优化基础
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%93%E9%A2%98/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E5%9F%BA%E7%A1%80%E7%AC%94%E8%AE%B0/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性规划推导演练
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA%E4%B8%8E%E5%BB%BA%E6%A8%A1/%E8%BF%9E%E7%BB%AD%E4%BC%98%E5%8C%96%E8%AF%BE%E7%A8%8B/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    连续优化课程
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E7%A6%BB%E6%95%A3%E4%BC%98%E5%8C%96/Ch_01/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    图论与离散数学
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/0-1%E5%8F%98%E9%87%8F%E5%BB%BA%E6%A8%A1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数学建模技巧
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E8%BF%90%E7%AD%B9%E5%AD%A6%E5%9F%BA%E7%A1%80/Chapter3/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    经典运筹学
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 · 求解算法体系
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    02 · 求解算法体系
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E7%B2%BE%E7%A1%AE%E7%AE%97%E6%B3%95/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    精确算法
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E5%90%AF%E5%8F%91%E5%BC%8F%E4%B8%8E%E5%85%83%E5%90%AF%E5%8F%91%E5%BC%8F/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    启发式与元启发式
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E7%BA%A6%E6%9D%9F%E8%A7%84%E5%88%92/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    约束规划与 CP-SAT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7/SAA/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    随机优化方法
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../%E7%BB%8F%E5%85%B8%E4%BC%98%E5%8C%96%E9%97%AE%E9%A2%98/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 · 经典优化问题
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    03 · 经典优化问题
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E8%B7%AF%E5%BE%84%E8%A7%84%E5%88%92/%E9%97%AE%E9%A2%98%E8%B0%B1%E7%B3%BB/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    路径与物流优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E8%B0%83%E5%BA%A6%E4%B8%8E%E7%94%9F%E4%BA%A7/JSP/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    调度与生产优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E5%BA%94%E7%94%A8%E5%BB%BA%E6%A8%A1/FAP/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    航空分配与排班
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E5%BA%94%E7%94%A8%E5%BB%BA%E6%A8%A1/Max_k_cut/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    图与网络优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E8%B0%83%E5%BA%A6%E4%B8%8E%E7%94%9F%E4%BA%A7/UnitCommitmentProblem/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    能源优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 · 求解器与实验
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    04 · 求解器与实验
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E5%85%AC%E5%BC%8F%E4%B8%8E%E4%BB%A3%E7%A0%81%E5%86%99%E4%BD%9C%E8%A7%84%E8%8C%83/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    公式、伪代码与代码写作规范
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E5%AE%9E%E9%AA%8C%E8%A7%84%E8%8C%83/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据集与实验规范
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95/Bucket_opt_SPP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dijkstra 桶优化：Dial 与 Radix Heap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E6%B1%82%E8%A7%A3%E5%99%A8%E5%AE%9E%E8%AE%AD/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    求解器实训
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../%E8%B7%AF%E5%BE%84%E8%A7%84%E5%88%92/VRPTW/%E7%A0%94%E7%A9%B6%E6%96%B9%E6%A1%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    纯 Python VRPTW 求解器开发方案
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../%E9%A1%B9%E7%9B%AE%E4%B8%8E%E5%AE%9E%E9%AA%8C%E5%A4%8D%E7%8E%B0/%E4%B8%93%E9%A2%98%E4%B8%8E%E5%AE%9E%E9%AA%8C%E8%AE%B0%E5%BD%95%E6%A8%A1%E6%9D%BF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    专题与实验记录模板
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 · 资料与练习
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_6" id="__nav_2_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    05 · 资料与练习
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E6%A0%87%E7%AD%BE%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    标签索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99%E4%B8%8E%E8%AE%B8%E5%8F%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考资料与许可
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E6%9C%AC%E5%9C%B0%E8%B5%84%E6%96%99%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    本地资料索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%AE%9A%E4%BB%B7%E5%BA%93%E5%AD%98%E7%A0%94%E7%A9%B6%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    定价、库存与不确定性
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%93%E9%A2%98/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%8E%E5%AF%B9%E5%81%B6%E9%9D%A2%E8%AF%95%E9%A2%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性规划与对偶四十题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    竞赛训练
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_6_7" id="__nav_2_6_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_6_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_6_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    竞赛训练
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AHC%E4%B8%8E%E8%BF%90%E7%AD%B9%E4%BC%98%E5%8C%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AHC 与运筹优化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_7_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_6_7_3" id="__nav_2_6_7_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CodeCraft
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_6_7_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_6_7_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    CodeCraft
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2022—2023 CodeCraft 深读：从流量尾部优化到机器人闭环
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2022—2023 CodeCraft 深读：从流量尾部优化到机器人闭环
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        证据和版本
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        赛题变化：先更新模型，再谈算法
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="赛题变化：先更新模型，再谈算法">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2022" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2022：从可拆分流量到有状态的多层计费
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2023" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2023：同一经济模拟逐步增加几何和对抗状态
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2022_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2022 读码路径
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2022 读码路径">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        调用链和模块
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1liheng-qos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 1：Liheng 用稀疏 QoS 邻接把规则变成可遍历动作集
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 2：初始均分是可拆分题的简单可行构造，不是优化器
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-v95" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 3：把 v95 尾部优化做成“可行的一单位搬迁”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#baymax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Baymax 决赛源码：真正运行的策略比函数清单少
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 4：按缓存尾巴挑连续免费块，并做完整合法性兜底
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 5：同类流集中可降低中心节点重复“取最大值”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 6：边缘—中心—边缘三段迁移把两个目标分层
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2023_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2023 读码路径
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2023 读码路径">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#main" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三个 main 的真实每帧路径
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 1：把任务机会写成生产时序约束，再预约具体物料槽
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2semifinal-a" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 2：semifinal A* 把载货半径、障碍净空和转弯代价塞进网格图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 3：冲突层只重规划低优先级机器人的短视野
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 4：决赛雷达不是“读取敌人状态”，而是从射线构造近似点
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hou" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hou 对照读法：收益率调度与执行层显式分开
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python 到 C++ 的迁移点
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        学习安排：对齐既定课程周，不增加总课时
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="学习安排：对齐既定课程周，不增加总课时">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2022-w140" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2022 W1：初赛模型与评分器（40 小时）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2022-w240" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2022 W2：初赛策略复现与失败分析（40 小时）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2022-w1440" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2022 W14：决赛源码回访（40 小时，课程表已有）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2023-w6-c-40" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2023 W6：交易调度与 C++ 状态（40 小时）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2023-w740" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2023 W7：路径、避让与决赛观察链（40 小时）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        阅读顺序和练习检查点
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AHC_TRANSFER_TRAINING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AHC到CodeCraft的48小时迁移训练
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AHC_VS_CODECRAFT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AHC与华为软件精英挑战赛：难度、共通方法与迁移研究
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CPP_AND_ALGORITHM_PRACTICE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    五年算法思想、C++专项与LeetCode取舍
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FIVE_YEAR_ANALYSIS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2022—2026五届真题与公开方案分析
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HIGH_SCORE_CURRICULUM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    从五年高分源码反推的个人训练课程
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../KNOWLEDGE_MAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    针对Python算法基础的知识补齐
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../OPTIMIZATION_REVIEW_2026/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用 2026 年知识重新审视 2022—2026 CodeCraft
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../CACC/A_%E5%AE%9E%E7%8E%B0%E4%B8%8E%E6%95%B0%E5%80%BC/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CACC
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93/%E8%BF%90%E7%AD%B9%E4%BC%98%E5%8C%96%E7%AE%97%E6%B3%95%E5%B2%97%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    面试题库
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E8%BF%90%E7%AD%B9%E5%AD%A6%E5%9F%BA%E7%A1%80/Works/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学习与课程资料
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E5%85%B6%E4%BB%96%E4%B8%93%E9%A2%98/VRPmeetsNeurIPS/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交叉研究与趣味优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E8%A7%A3%E8%B0%9C/CPSAT_1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CP-SAT 解谜
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../index/algorithm_introduction/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    算法笔记
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    个人成长
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        证据和版本
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        赛题变化：先更新模型，再谈算法
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="赛题变化：先更新模型，再谈算法">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2022" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2022：从可拆分流量到有状态的多层计费
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2023" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2023：同一经济模拟逐步增加几何和对抗状态
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2022_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2022 读码路径
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2022 读码路径">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        调用链和模块
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1liheng-qos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 1：Liheng 用稀疏 QoS 邻接把规则变成可遍历动作集
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 2：初始均分是可拆分题的简单可行构造，不是优化器
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-v95" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 3：把 v95 尾部优化做成“可行的一单位搬迁”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#baymax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Baymax 决赛源码：真正运行的策略比函数清单少
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 4：按缓存尾巴挑连续免费块，并做完整合法性兜底
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 5：同类流集中可降低中心节点重复“取最大值”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 6：边缘—中心—边缘三段迁移把两个目标分层
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2023_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2023 读码路径
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2023 读码路径">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#main" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三个 main 的真实每帧路径
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 1：把任务机会写成生产时序约束，再预约具体物料槽
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2semifinal-a" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 2：semifinal A* 把载货半径、障碍净空和转弯代价塞进网格图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 3：冲突层只重规划低优先级机器人的短视野
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计 4：决赛雷达不是“读取敌人状态”，而是从射线构造近似点
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hou" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hou 对照读法：收益率调度与执行层显式分开
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python 到 C++ 的迁移点
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        学习安排：对齐既定课程周，不增加总课时
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="学习安排：对齐既定课程周，不增加总课时">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2022-w140" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2022 W1：初赛模型与评分器（40 小时）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2022-w240" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2022 W2：初赛策略复现与失败分析（40 小时）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2022-w1440" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2022 W14：决赛源码回访（40 小时，课程表已有）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2023-w6-c-40" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2023 W6：交易调度与 C++ 状态（40 小时）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2023-w740" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2023 W7：路径、避让与决赛观察链（40 小时）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        阅读顺序和练习检查点
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+
+  <nav class="md-path" aria-label="导航栏" >
+    <ol class="md-path__list">
+      
+      
+        
+  
+  
+    
+    
+      
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../../../index/or_index/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    运筹优化
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    05 · 资料与练习
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    竞赛训练
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="./" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    CodeCraft
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <a href="../../../%E6%A0%87%E7%AD%BE%E7%B4%A2%E5%BC%95/#tag:竞赛训练" class="md-tag">竞赛训练</a>
+      
+    
+      
+      
+      
+      
+        <a href="../../../%E6%A0%87%E7%AD%BE%E7%B4%A2%E5%BC%95/#tag:组合优化" class="md-tag">组合优化</a>
+      
+    
+  </nav>
+
+
+  
+    <a href="https://github.com/fengmaker/my-website/edit/main/docs/运筹优化/资料库与面试/竞赛训练/CodeCraft/2022-2023源码精读.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/fengmaker/my-website/raw/main/docs/运筹优化/资料库与面试/竞赛训练/CodeCraft/2022-2023源码精读.md" title="查看本页的源代码" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
+    </a>
+  
+
+
+<h1 id="20222023-codecraft">2022—2023 CodeCraft 深读：从流量尾部优化到机器人闭环<a class="headerlink" href="#20222023-codecraft" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>整理自 CodeCraft 练习工作区的本地资料。文中本地原件的工作区位置见<a href="../../../%E6%9C%AC%E5%9C%B0%E8%B5%84%E6%96%99%E7%B4%A2%E5%BC%95/">本地资料索引</a>。</p>
+</blockquote>
+<p>这份笔记面向已有 Python、算法题和运筹基础的读者。重点不是抄一份“冠军模板”，而是沿着赛题变化看：决策变量、可行性状态、启发式目标和运动执行如何逐阶段改变。</p>
+<h2 id="_1">证据和版本<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>代码观察</strong>：由指定源码固定快照的调用链和实现直接支持；链接均固定到归档 commit，并尽量落到函数行号。</li>
+<li><strong>作者自述</strong>：README、复盘中的名次、分数、参数效果或经验；这些不是独立复现实验。</li>
+<li><strong>分析推断</strong>：由代码结构或目标函数推出的理由，不能当作官方分数收益。</li>
+</ul>
+<p>本地 2022—2023 资料核查（本地原件 <code>research/2022-2023-findings.md</code>）记录了题书、排名口径和未找到冠军源码的证据链。读取了 2022、2023 候选仓库各自的 <code>ARCHIVE_PROVENANCE.json</code>；本篇主读版本如下：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>固定版本和证据边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2022 Liheng preliminary</td>
+<td><a href="https://github.com/LihengHu/CodeCraft/tree/80bf3d30312d6a9d32c6bab95ce1f3589d71b77b"><code>80bf3d3</code></a>，README 自报区域初赛名次；不是冠军代码或正式榜单证明。</td>
+</tr>
+<tr>
+<td>2022 Baymax final</td>
+<td><a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/tree/175de2237369c81c9914793b85632495ffe4a77b"><code>175de223</code></a>，历史源码快照，队伍为官方确认的全球三等奖档。默认分支 <a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/tree/27be6ea2617599d4ffd961c9b49756d622bbc734"><code>27be6ea</code></a> 已删除源码；必须看历史 commit。</td>
+</tr>
+<tr>
+<td>2023 Somebodyxxx 三阶段</td>
+<td><a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/tree/179e88f4ced54cb6e8da8a82c23c01d51653aca2"><code>179e88f</code></a>，作者自报上合区域第一；没有证据表明它属于全球冠军队。</td>
+</tr>
+<tr>
+<td>2023 Hou 对照</td>
+<td><a href="https://github.com/Hou-Xiaoxuan/HUAWEI-CodeCraft2023/tree/46cb80c938d81af27b9b6f5c0c1448f1f92c9985"><code>46cb80c</code></a>，作者自报初赛第 3、复赛第 6；适合读通用调度和运动闭环，README 自认避碰是弱项。</td>
+</tr>
+</tbody>
+</table>
+<p>同届冠军材料要单独读：2022 冠军队员<a href="https://big-data.zhiding.cn/2022/0526/3141108.shtml">第一人称复盘</a>和 2023 冠军队员刘露的<a href="https://bbs.huaweicloud.com/blogs/398468">第一人称复盘</a>提供策略解释，但本轮未找到能归属这两支全球冠军队的公开源码。复盘不能移植成 Baymax、Somebodyxxx 或 Hou 的代码事实；分数也不据此比较。</p>
+<p><strong>作者自述，不是源码验证的榜单收益：</strong>2022 冠军队称其最终成本从超过 1,000,000 逐渐降至 790,000，并利用每时刻 20 个 1% 缓存节点的规则：先在更多节点尝试填免费时段，再把 1% 节点范围扩至 40–50 个候选，最后选用量最大的 20 个。2023 冠军刘露复盘提出直接利润加“打通后续生产链”的机会价值，再除以预计时间；只锁物料槽而非整张工作台；以 0.25m 网格规划到工作台旁 0.35m 的站位；根据预测路径做碰撞判断、低优先级机器人 BFS 找避让点，并用制动距离速度控制。这些是适合复现为练习的策略假设，没有对应冠军源码可核验。</p>
+<h2 id="_2">赛题变化：先更新模型，再谈算法<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<h3 id="2022">2022：从可拆分流量到有状态的多层计费<a class="headerlink" href="#2022" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>规则和目标变化</th>
+<th>对算法的直接影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>preliminary</td>
+<td>每客户、每时刻的需求是整数带宽，可在多个 QoS 合格边缘节点间拆分；QoS 必须严格小于门限；每节点按时间序列的第 <code>ceil(0.95T)</code> 个升序值计费。</td>
+<td>单时刻可以用流量网络构造可行分配，但目标跨时间、按节点尾部分位计费；可行最大流本身不等于低成本解。</td>
+</tr>
+<tr>
+<td>semifinal</td>
+<td>一个客户的某类流需求不可拆分地分给一个边缘节点；流种类增多；边缘节点有基础成本，超过基础门槛后成本变成容量归一化的平方项。正式赛另有阶段变更；Baymax 的作者笔记（本地原件 <code>2022/99_archive/repositories/baymax-lin__Huawei-CodeCraft-2022--175de2237369/notes.md</code>）自述曾选 10 台机器走 90 分位。</td>
+<td>变成不可拆分的离散装箱与站点启用问题。初赛的“拆流”可行构造不能直接沿用。</td>
+</tr>
+<tr>
+<td>final</td>
+<td>保留不可拆分需求和边缘计费；新增中心节点，中心按每站点、每流在该时刻已分配需求的最大值汇总后计费；前一时刻边缘用量按缓存率影响下一时刻容量；正式赛另允许每时刻选择 20 节点以 1% 而非 5% 留存缓存。</td>
+<td>分配一个需求同时改变边缘 v95、未来缓存容量和中心节点按流的最大值。只有当期边际成本的贪心会漏掉跨期和跨层效应。</td>
+</tr>
+</tbody>
+</table>
+<p>本地镜像题书：preliminary（本地原件 <code>2022/99_archive/repositories/baymax-lin__Huawei-CodeCraft-2022--175de2237369/TaskBook/2022_preliminary_taskbook.pdf</code>）、semifinal_practice（本地原件 <code>2022/99_archive/repositories/baymax-lin__Huawei-CodeCraft-2022--175de2237369/TaskBook/2022_semifinal_taskbook.pdf</code>）、决赛练习赛（本地原件 <code>2022/99_archive/repositories/baymax-lin__Huawei-CodeCraft-2022--175de2237369/TaskBook/2022_final_taskbook.pdf</code>）。注意：20 台、1% 是正式决赛变更点，不要错当成决赛练习题书默认值。</p>
+<h3 id="2023">2023：同一经济模拟逐步增加几何和对抗状态<a class="headerlink" href="#2023" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>规则和目标变化</th>
+<th>对算法的直接影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>preliminary</td>
+<td>4 台机器人在约 3 分钟的静态地图中买、运、卖生产链商品，终局资金是分数；没有复赛新增的静态障碍。</td>
+<td>先做任务选择与物料槽竞争，再做能稳定到站的简单控制。</td>
+</tr>
+<tr>
+<td>semifinal</td>
+<td>地图引入 <code>#</code> 障碍，运行延长到 5 分钟，并改变随机种子/物理扰动设定。带货机器人半径增加，角落工作台可能买得到却难以带货出售。</td>
+<td>纯欧氏距离不再可靠；路径可达性必须按载货状态区分，多个机器人要预估短时冲突。</td>
+</tr>
+<tr>
+<td>final</td>
+<td>升级为红蓝双人对抗，各方只能操作己方 4 机器人和工作台；增加每台己方机器人 360 条雷达读数；红蓝机器人在速度、质量、碰撞代价上不对称；时限约 4 分钟。</td>
+<td>位置观测不完整、对手移动、路径阻塞和主动攻击进入同一控制循环。机器人任务价值不能再脱离地图、队伍属性与对手状态。</td>
+</tr>
+</tbody>
+</table>
+<p>阶段变化可对照 preliminary、semifinal、决赛任务书镜像（本地原件 <code>2023/99_archive/repositories/Somebodyxxx__HUAWEI-CodeCraft-2023-</code>）和资料核查中的官方材料入口（本地原件 <code>research/2022-2023-findings.md</code>）。三阶段核心代码的调用是否启用，以各阶段 <code>main.cpp</code> 为准。</p>
+<h2 id="2022_1">2022 读码路径<a class="headerlink" href="#2022_1" title="Permanent link">&para;</a></h2>
+<h3 id="_3">调用链和模块<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<p><strong>Liheng preliminary：</strong><code>main()</code> 读 config、容量、QoS、需求 → 建客户与站点双向可行邻接表 → 按时刻、客户构造可拆分分配 → 从高使用时段向另一个可行站点迁移需求 → <code>Output()</code> 写解并计算 v95。源码没有最大流实现。<a href="https://github.com/LihengHu/CodeCraft/blob/80bf3d30312d6a9d32c6bab95ce1f3589d71b77b/CodeCraft-2022/src/CodeCraft-2022.cpp#L58-L120"><code>main</code> 与输入/分配/输出链</a> · <a href="https://github.com/LihengHu/CodeCraft/blob/80bf3d30312d6a9d32c6bab95ce1f3589d71b77b/CodeCraft-2022/src/CodeCraft-2022.cpp#L288-L407">主循环分配与迁移</a> · <a href="https://github.com/LihengHu/CodeCraft/blob/80bf3d30312d6a9d32c6bab95ce1f3589d71b77b/CodeCraft-2022/src/CodeCraft-2022.cpp#L513-L523">评分和输出</a>。</p>
+<p><strong>Baymax final：</strong><code>main()</code> → Reader 读题 → <code>Solution::init()</code> 建 QoS 图、排序需求、挂接策略 → <code>solve()</code> 开 worker → 每个 worker 生成可行解、迁移并保留当前最优 → <code>reduce()</code> 选全局最优 → <code>rescue()</code> 全时域修缓存溢出 → <code>verify()</code> 检查分配、QoS、容量 → <code>evaluate()</code> 计分并写结果。<a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/CodeCraft-2022.cpp#L26-L47">主入口</a> · <a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L334-L482"><code>init</code> 与挂接</a> · <a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L1129-L1294"><code>solve</code>、候选生成、归约、修复和校验</a>。</p>
+<h3 id="1liheng-qos">设计 1：Liheng 用稀疏 QoS 邻接把规则变成可遍历动作集<a class="headerlink" href="#1liheng-qos" title="Permanent link">&para;</a></h3>
+<p><code>readQos()</code> 对每条客户—站点边按 <code>qos &lt; QOS_LIMIT</code> 入邻接；后续只遍历 <code>sitesOfClient[c]</code>，省去每次扫描全部站点。<a href="https://github.com/LihengHu/CodeCraft/blob/80bf3d30312d6a9d32c6bab95ce1f3589d71b77b/CodeCraft-2022/src/CodeCraft-2022.cpp#L120-L167"><code>readQos</code></a>。</p>
+<ul>
+<li><strong>不变量</strong>：一次给客户 <code>c</code> 分配的每个站点都在它的合格邻接表里；代码使用严格 <code>&lt;</code>，等于 QoS 门限的站点排除。</li>
+<li><strong>提分机制（推断）</strong>：这不是直接的分数技巧，而是把硬约束前置到候选生成里，减少非法分配修补，并把每次决策扫描规模从站点总数缩到可达度 <code>deg(c)</code>。</li>
+<li><strong>复杂度</strong>：建图 <code>O(MN)</code>；单次分配只看 <code>deg(c)</code>，总量约 <code>O(T·M·平均度)</code>，不含 while 中因满载而重复扫描的成本。</li>
+<li><strong>失效边界</strong>：这是无权重可行邻接，不含路径成本、边缘 v95 或未来容量。QoS 合格不代表适合承载；若 <code>siteCounter</code> 初始为零，后续 <code>while(flow&gt;0)</code> 不会有站点可减少流量，代码可能死循环。数据输入列顺序与 C++ <code>int***</code> 的索引也高度耦合，不能不加校验地移植。</li>
+</ul>
+<h3 id="2">设计 2：初始均分是可拆分题的简单可行构造，不是优化器<a class="headerlink" href="#2" title="Permanent link">&para;</a></h3>
+<p>每个 <code>time, client</code> 取当前剩余需求，把流量粗略分到仍有容量的合格节点；当某节点不够时只填它的剩余带宽并继续，分配量同时累加到 <code>distribute</code> 和 <code>resultForOutput</code>。<a href="https://github.com/LihengHu/CodeCraft/blob/80bf3d30312d6a9d32c6bab95ce1f3589d71b77b/CodeCraft-2022/src/CodeCraft-2022.cpp#L358-L407">分配循环</a>。</p>
+<ul>
+<li><strong>不变量</strong>：每一次实际更新都把相同的 <code>flow</code> 从未分配量减掉并加到某个客户—站点分配；站点时刻用量不会因该步超过容量。循环结束时若 <code>flow==0</code>，该客户需求守恒。</li>
+<li><strong>手推一轮</strong>：需求 <code>11</code>，两个可行站点剩余容量分别为 <code>6</code> 和 <code>8</code>，当前 <code>siteCounter=2</code>，代码算 <code>averFlow=11/2+1=6</code>；第一个站点刚好填 6，需求余 5、活跃站点减到 1；第二个分到 5，合计 11。这里 <code>+1</code> 是用整数除法时偏向尽快消耗需求，并不保证均匀。</li>
+<li><strong>复杂度</strong>：每客户先数一次可用站点，再按邻接表给需求分配，通常约 <code>O(deg(c))</code>；极端情况下反复扫邻接表，成本更高。</li>
+<li><strong>失效边界</strong>：它没有在每时段重新选择最佳站点顺序；客户或站点遍历次序会影响剩余容量分布。更关键的是，初赛分可拆分；复赛起的单个流必须完整地分给一个站点，不能把这段逻辑直接迁移。</li>
+</ul>
+<h3 id="3-v95">设计 3：把 v95 尾部优化做成“可行的一单位搬迁”<a class="headerlink" href="#3-v95" title="Permanent link">&para;</a></h3>
+<p>源码对每个站点按时刻用量排序，从靠近高尾的时刻抽取一个客户—站点流量，尝试转给该客户另一个 QoS 合格站点；搬迁量限制为来源可搬量与目的站点剩余阈值的一部分，并同步更新两个站点和输出矩阵。<a href="https://github.com/LihengHu/CodeCraft/blob/80bf3d30312d6a9d32c6bab95ce1f3589d71b77b/CodeCraft-2022/src/CodeCraft-2022.cpp#L410-L507">候选排序和双向更新</a>。最后明确按 <code>ceil(0.95T)-1</code> 取序统计量。<a href="https://github.com/LihengHu/CodeCraft/blob/80bf3d30312d6a9d32c6bab95ce1f3589d71b77b/CodeCraft-2022/src/CodeCraft-2022.cpp#L515-L523">v95 计算</a>。</p>
+<ul>
+<li><strong>不变量</strong>：只搬同一个客户、同一时刻的一段可拆分需求，所以客户需求总量不变；目的端受带宽上限检查；目的端仍来自原客户 QoS 邻接。</li>
+<li><strong>提分机制（推断）</strong>：计费看每个节点自己的 95 百分位，故降低一个节点的高尾使用，同时把量塞进其他节点的低负载时刻，可能降低成本。它优化的是尾部分布，不是某时刻网络吞吐量的最大化。</li>
+<li><strong>手推 v95</strong>：20 时刻、2 个节点、两站全 QoS 可达且容量 100。前 18 帧总需求各 10，末两帧各 100。逐帧平分后每站序列为 <code>[5×18, 50, 50]</code>，每站均值 9.5、第 19 个升序值为 50，总 v95 为 100。把两个尖峰错开给 A、B 后分别是 <code>[5×18, 100, 0]</code> 与 <code>[5×18, 0, 100]</code>；均值仍各为 9.5，但排序后的第 19 个值各为 5，总 v95 降为 10。说明均值相同，尾部成本却可差很多；这个可行性依赖初赛允许把每帧需求拆到多个站点。</li>
+<li><strong>复杂度</strong>：<code>99</code> 轮；每轮对站点时序排序，并在随机抽取的来源站点时刻内扫描该站点客户及其其他可行站点。最坏情况比单轮的 <code>O(N·T log T)</code> 更大。</li>
+<li><strong>失效边界</strong>：迁移顺序带有随机性（虽种子固定），接收目标分界随循环调整，但高负载快照的排序未在每次搬迁后整体重建；启发式不保证每次迁移都降低总 v95。代码只适用于初赛可拆分设定。</li>
+</ul>
+<h3 id="baymax">Baymax 决赛源码：真正运行的策略比函数清单少<a class="headerlink" href="#baymax" title="Permanent link">&para;</a></h3>
+<p>源码定义了多种策略，但固定快照的宏和挂接表决定了运行分支：</p>
+<ol>
+<li><code>CPU_CORES</code> 在 <a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/CodeCraft-2022.h#L24-L34"><code>CodeCraft-2022.h</code></a> 为 <strong>1</strong>；<code>solve()</code> 因而只创建一个 worker，不是 README 文字里常被描述成的四路并行。<a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L1273-L1294">线程入口</a>。</li>
+<li><code>mount_func()</code> 只把 <code>pre_alloc_strategy_001</code> 挂到索引 0；<code>pre_alloc_strategy_002</code> 的挂接被注释。每 worker 的两个策略 ID 令 <code>strategy_id/2</code> 都是 0，所以前者活跃。<a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L77-L88">策略挂接</a> · <a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L124-L160">策略 ID 解码</a>。</li>
+<li>活跃的两个剩余分配器是 <code>alloc_strategy_001/002</code>；只有 <code>alloc_func_list_1</code> 是这个快照的排序分支。<code>alloc_func_list_2..4</code> 已定义，但 <code>CPU_CORES=1</code> 时没有对应 worker 调用。</li>
+<li>worker 全部挂 <code>migration_process</code>；<code>migration_process_2</code> 虽然存在，却没有挂接。<code>TRY_SHUT_DOWN=1</code>，所以关机搜索分支编译启用；最终先 <code>reduce → rescue → verify</code>。<a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L99-L117">迁移挂接</a> · <a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/CodeCraft-2022.h#L24-L34">宏</a>。</li>
+</ol>
+<p>因此，下面的缓存分块、类型同置、迁移和修复是实际链路；不能把注释掉的预分配策略、未挂接的 migration2 或未运行线程数算进方案能力。</p>
+<h3 id="4">设计 4：按缓存尾巴挑连续免费块，并做完整合法性兜底<a class="headerlink" href="#4" title="Permanent link">&para;</a></h3>
+<p><code>pre_alloc_strategy_001()</code> 先给每站点、每时刻估计可吸收负载，并用 <code>max_bandwidth × 5% 留存率</code> 与基础成本估计需要预留的缓存尾；再扫多个排序阈值，扩展连续时段候选，给免费时段打标，尾部留给缓存衰减。<a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L1460-L1677">块搜索</a> · <a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L1679-L1745">将块落到可行需求</a>。</p>
+<p><strong>小例手推缓存，不代表真实比赛数据：</strong>若某普通节点在 <code>t</code> 的用量加缓存为 40,000，且之后没有新用量，5% 留存给出 <code>t+1=2,000</code>、<code>t+2=100</code>，再往后按整数取整迅速归零。若 <code>t+1</code> 恰由选中的 20 节点之一降低到 1%，首步缓存则是 <code>400</code>。分散地把多个免费尖峰插进普通时段，会让这些尾巴落到更多计费时刻；把高吸收量时段连成块并给缓存留空间，是一个折衷搜索，不是全局最优证明。</p>
+<p><code>canuse_bandwidth()</code> 和 <code>freeuse_bandwidth()</code> 只回推未来约 4 个时刻以减少启发式分配成本；<code>rescue()</code> 再按完整时域逐时重算缓存，发现过载就尝试迁移整条需求，之后 <code>verify()</code> 检查分配完整、QoS、容量和缓存。<a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L722-L888">容量回推与缓存更新</a> · <a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L999-L1095">全时域修复</a> · <a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L889-L991">终检</a>。</p>
+<ul>
+<li><strong>不变量</strong>：活跃分配器每次把一条整流需求映射到单个合格站点；<code>alloc()</code> 设置该需求的站点并更新用量、缓存、中心流最大值；合法终态要求每项标记已分配且 <code>usage + cache &lt;= capacity</code>。<a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L490-L538"><code>alloc</code></a>。</li>
+<li><strong>复杂度</strong>：块阈值枚举 × 每站时序排序/扫描；随后每个非零流需求扫描其 QoS 邻接站点选级别。迁移和修复要重复检查候选站。实际时间受数据稀疏度和候选策略影响，源码没有给出可外推的复杂度基准。</li>
+<li><strong>失效边界</strong>：4 个时刻截断与整数缓存可能留下远尾误差；若 <code>rescue()</code> 找不到完整接收站会 <code>ERROR("rescue fail!")</code>，不是保证修复成功。formal 20 个 1% 节点的选择会改变后续缓存，必须用完整未来衰减模型验证。</li>
+</ul>
+<h3 id="5">设计 5：同类流集中可降低中心节点重复“取最大值”<a class="headerlink" href="#5" title="Permanent link">&para;</a></h3>
+<p>决赛中心用量是对每个 <code>(边缘站, 流类型)</code> 汇总已分配需求的最大值，再对站点、流类型求和；源码在 <code>evaluate()</code> 中按这个公式计算。<a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L253-L284">中心用量统计</a>。活跃 <code>alloc_strategy_001()</code> 的优先级首先偏向白嫖时段已有同类型流的站点，然后偏向不触发 v95 扩容的同类型站点，再考虑容量余量和扩容。<a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L1754-L1882">分配优先级</a>。</p>
+<ul>
+<li><strong>手推</strong>：某一时刻某流类型有两个需求 <code>9</code> 和 <code>5</code>。若都放在站点 A，中心为该 <code>(A, 流)</code> 付 <code>max(9,5)=9</code>；若分别放到 A、B，中心支付 <code>9+5=14</code>。同置可能减中心用量 5，但可能让 A 边缘带宽更紧，所以要同时检查两套容量。</li>
+<li><strong>不变量</strong>：单个客户—类型需求不能拆；QoS 邻接先筛候选；中心流量只加该节点该类型最大值，不是需求总和。</li>
+<li><strong>复杂度和边界</strong>：每条需求扫描该客户可达站点，约 <code>O(需求数 × 平均可达度)</code>。同置是局部贪心；若 A 未来缓存或 v95 代价高，中心节约不一定抵消边缘成本。</li>
+</ul>
+<h3 id="6">设计 6：边缘—中心—边缘三段迁移把两个目标分层<a class="headerlink" href="#6" title="Permanent link">&para;</a></h3>
+<p>活跃 <code>migration_process()</code> 固定初始边缘 v95 基准，调用 <code>migration_edge → migration_center → migration_edge</code>，然后按完整排序复算总成本。<a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L2042-L2069">迁移流程</a>。<code>migration_edge()</code> 在来源站点的高尾时段挑任务，目的地由 QoS 与 <code>freeuse_bandwidth()</code> 过滤；<code>migration_center()</code> 主要把一种流移到已经承载同类流的其他站点，避免中心最大值增加。<a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L2115-L2259">边缘迁移</a> · <a href="https://github.com/baymax-lin/Huawei-CodeCraft-2022/blob/175de2237369c81c9914793b85632495ffe4a77b/CodeCraft-2022/src/solution.cpp#L2266-L2370">中心迁移</a>。</p>
+<ul>
+<li><strong>不变量</strong>：迁移不改变请求总量和客户 QoS 可行性；中心阶段优先迁入已有该流的站点。边缘阶段用缓存感知可用量过滤接收端。</li>
+<li><strong>提分机制（推断）</strong>：先降低边缘站点尾部，再在这个边缘用量附近整理中心同类流，最后再找边缘可省的尾部成本，可让“降中心”之后的边缘结果重新平衡。</li>
+<li><strong>失效边界</strong>：阶段分解会锁住局部视角，不是联合全局搜索；显式源代码注释也说某些中心严格约束实际效果反而较差。最大流只能说明某一时刻的流量分配可行，不能直接优化上述 v95、缓存、基础成本或中心 max-per-stream 目标。</li>
+</ul>
+<h2 id="2023_1">2023 读码路径<a class="headerlink" href="#2023_1" title="Permanent link">&para;</a></h2>
+<h3 id="main">三个 <code>main</code> 的真实每帧路径<a class="headerlink" href="#main" title="Permanent link">&para;</a></h3>
+<p><strong>preliminary</strong>：初始化地图和工作台类型可达关系；每帧依次对 4 台机器人调用 <code>seek → sell → buy → move</code>。调用顺序意味着先前机器人给目标槽位加预约，后面的机器人看到更新后的共享状态。<a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/preliminary/WindowsRelease/src/main.cpp#L162-L235">初赛主循环</a>。</p>
+<p><strong>semifinal</strong>：先 <code>init_allpaths()</code> 预计算静态工作台路径；每帧 <code>simple_seek → sell → buy → conflict_avoidance → 按 mapID 选 move_stable/move_stable3</code>。<a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/semi/WindowsRelease/src/main.cpp#L171-L240">复赛初始化和活跃分支</a> · <a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/semi/WindowsRelease/src/main.cpp#L244-L280">复赛每帧</a>。<code>seek_parallar()</code> 有实现但主循环不调用；碰撞不是只写在函数里，<code>conflict_avoidance()</code> 是活跃路径。</p>
+<p><strong>final</strong>：读队伍颜色；预计算己方、敌方和由己方买点到敌方目标的路径；按地图特征初始化占领与热区目标；初始调用 <code>stand_attack()</code>。每帧读取己方工作台、4 个机器人、4×360 雷达值，先估敌方点，再依次执行空间占领任务、普通 <code>simple_seek</code>、买卖、己方/对方碰撞处理、继续攻击/重寻任务、运动控制。<a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/final/WindowsRelease/src/main.cpp#L223-L361">决赛启动和每帧</a>。</p>
+<h3 id="1">设计 1：把任务机会写成生产时序约束，再预约具体物料槽<a class="headerlink" href="#1" title="Permanent link">&para;</a></h3>
+<p>preliminary <code>Robot::seek()</code> 枚举未被预约的买点；只有已有产品或到达前能生产完才考虑；再枚举可出售工作台，检查相应原料格是否为空，或虽满但预计机器人到达时该工作台刚好完成生产且成品格为空；末局还过滤无法在终局前完成的路线。<a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/preliminary/WindowsRelease/src/robot.cpp#L41-L183">候选买卖和生产约束</a>。选中后把买点成品槽与卖点相应材料槽标记 <code>reserved</code>；买入释放成品预约，卖出释放材料预约并将资源状态置有货。<a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/preliminary/WindowsRelease/src/robot.cpp#L222-L288">预约更新和交易状态</a> · <a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/preliminary/WindowsRelease/src/robot.cpp#L295-L394">buy/sell</a>。</p>
+<ul>
+<li><strong>目标和状态不变量</strong>：单机器人任务队列记一段买—卖路线；预约避免两车同时占同一成品/原料槽；实际买卖只在输入状态报告“身处目标工作台”时执行。卖出后材料状态变为有货。</li>
+<li><strong>评分观察</strong>：初赛程序早期阶段最小化预计时间，进入最后帧窗口才改用 <code>(t1+t2)/(17.7×单位货物利润)</code>。代码还计算了 <code>time_c=func(t2)</code>，但该变量不参与后面的 <code>current_cost</code>，不能误读成活跃的时间折扣目标。<a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/preliminary/WindowsRelease/src/robot.cpp#L105-L183">活跃 cost 分支</a>。</li>
+<li><strong>复杂度</strong>：一台机器人重新领任务时枚举买点和其可达卖点，粗略为 <code>O(W²)</code>；生产状态、预约和期末约束减少候选。</li>
+<li><strong>失效边界</strong>：它逐机器人轮流决策，不是 4 车联合整数规划；共享预约只能防止明显重复，无法保证全局吞吐最优。商品链后续值很大时，单趟“利润/时间”会低估上游投料的机会价值。</li>
+</ul>
+<h3 id="2semifinal-a">设计 2：semifinal A* 把载货半径、障碍净空和转弯代价塞进网格图<a class="headerlink" href="#2semifinal-a" title="Permanent link">&para;</a></h3>
+<p><code>a_star()</code> 在 100×100、每格 0.5m 的地图上扩展 8 个邻点。<code>in_danger()</code> 按载货与否改变墙角净空限制；对角扩展不能切墙角；代价包含欧氏启发项和 <code>3/D[cell]</code> 的近障碍惩罚；之后 <code>far_barrier()</code> 再把一部分中间点从墙边向空地偏移。<a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/semi/WindowsRelease/src/a_star.cpp#L108-L167">危险判定与 A*</a> · <a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/semi/WindowsRelease/src/a_star.cpp#L181-L347"><code>a_star</code></a> · <a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/semi/WindowsRelease/src/a_star.cpp#L469-L623"><code>far_barrier</code> 与预计算</a>。</p>
+<ul>
+<li><strong>设计为何有用（推断）</strong>：静态地图路径按状态分别缓存“空载/载货”；预处理工作台可达关系和双向路径，避免每帧对固定地图重复寻路。<a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/semi/WindowsRelease/src/a_star.cpp#L523-L623"><code>init_allpaths</code></a>。A* 单次搜索上界约 <code>O(V log V)</code>，本地图至多约一万个格点；站点两两预计算最坏为 <code>O(W² V log V)</code>，实用上靠连通性过滤、对称复用和有限工作台数控制。</li>
+<li><strong>不变量</strong>：每条缓存路径对应固定静态地图、起终点和载货状态；进不去的路线由 <code>allpaths_valid</code> 明确标记，任务层跳过。</li>
+<li><strong>失效边界</strong>：<code>3/D</code> 是近障碍偏好，不是严格连续碰撞证明；移动机器人不在静态图内，必须由动态避让层处理。网格净空近似也可能漏掉窄门或墙角物理行为。不要把 A* 名字当作已证明的最短可执行轨迹。</li>
+</ul>
+<h3 id="3">设计 3：冲突层只重规划低优先级机器人的短视野<a class="headerlink" href="#3" title="Permanent link">&para;</a></h3>
+<p>活跃 <code>main</code> 每帧调用 <code>conflict_avoidance()</code>。代码为每车组合 <code>avoid_path + back_path + task_path</code> 作为将走路径；扫描有限个前瞻格，若不同机器人的格点时间差不超过 5 且邻近，则根据是否空载、是否已有任务和机器人 ID 让低优先级者退让。<a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/semi/WindowsRelease/src/robot.cpp#L1563-L1583">优先级和短视野冲突检测</a> · <a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/semi/WindowsRelease/src/robot.cpp#L1593-L1725"><code>conflict_avoidance</code></a>。</p>
+<p>对手未来路径和一圈邻格临时标为障碍，在这些禁区外 BFS 找可停靠点，找到后对避让目标再跑 A*；恢复临时地图后继续执行。<a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/semi/WindowsRelease/src/robot.cpp#L1727-L2002">临时阻塞与避让 BFS</a>。<code>update_all_robots_next_path()</code> 把避让、返程和任务路径拼成下一帧预测线；每帧状态解析时会调用它。<a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/semi/WindowsRelease/src/robot.cpp#L36-L62">预测路径更新</a> · <a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/semi/WindowsRelease/src/robot.cpp#L2004-L2023">路径拼接</a>。</p>
+<ul>
+<li><strong>不变量</strong>：避让只改变临时路线，不取消商品买卖任务；恢复路径和任务路径仍留在队列；被标为优先通行的一方不因该步骤重新寻路。</li>
+<li><strong>复杂度</strong>：短视野两两扫描约 <code>O(R² H²)</code>，<code>R=4</code> 且 <code>H</code> 被 <code>avoid_range</code> 限制；避让 BFS 最坏 <code>O(V+E)</code>，成功后再付一次 A* 成本。</li>
+<li><strong>失效边界</strong>：预测只看有限格点/短时间窗；对向窄通道、同时避让、观测扰动或死锁需要额外恢复逻辑。作者在 Hou README 中也把碰撞处理称为主要弱点；这属于作者总结，不是静态源码可证明的榜单影响。</li>
+</ul>
+<h3 id="4_1">设计 4：决赛雷达不是“读取敌人状态”，而是从射线构造近似点<a class="headerlink" href="#4_1" title="Permanent link">&para;</a></h3>
+<p>决赛协议每帧把 4×360 个距离交给程序；<code>radar_update_enermy_robot()</code> 清空旧估计，跳过超过 30m 的射线，用射线角度与距离计算位置；再过滤地图墙/告警格、自家机器人和已估计敌人附近的点，每簇射线取最小测距角生成一个敌人位置。<a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/final/WindowsRelease/src/radar.cpp#L28-L100">雷达点与聚类式重建</a>。主程序确实先读雷达、调用该函数，然后进入机器人控制循环。<a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/final/WindowsRelease/src/main.cpp#L180-L218">读入与调用</a> · <a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/final/WindowsRelease/src/main.cpp#L320-L359">每帧控制</a>。</p>
+<ul>
+<li><strong>不变量/边界</strong>：估计敌人列表最多 4 个，雷达候选近于 0.9m 会合并；不是有 ID 的精确实体轨迹。墙角、相邻敌人、自己遮挡和距离误差都可能导致假点或漏检。</li>
+<li><strong>策略接入</strong>：主程序启动时主动调用一次 <code>Robot::stand_attack()</code>；运行时每帧 <code>stand_space_attack()</code> 可先决定占位，随后普通 <code>simple_seek()</code> 仍负责物流；<code>continue_attack()</code> 与 <code>detect_to_reseek()</code> 在控制循环中实际调用。<a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/final/WindowsRelease/src/main.cpp#L304-L347">初始站位与决赛策略链</a> · <a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/final/WindowsRelease/src/robot.cpp#L46-L105">站位攻击分配</a> · <a href="https://github.com/Somebodyxxx/HUAWEI-CodeCraft-2023-/blob/179e88f4ced54cb6e8da8a82c23c01d51653aca2/final/WindowsRelease/src/attack.cpp#L107-L243">临时热点预处理和选择</a>。攻击策略有地图类型和队伍颜色分支；不能把它概括成无条件“派一车冲对方”。</li>
+</ul>
+<h3 id="hou">Hou 对照读法：收益率调度与执行层显式分开<a class="headerlink" href="#hou" title="Permanent link">&para;</a></h3>
+<p>Hou 的 <code>main.cpp::robot()</code> 启动 <code>trans_map::init()</code>、<code>route_stupid::init()</code>；每帧走 <code>give_pointing → process_anticollision_2 → nav_navigate::move_to</code>。<a href="https://github.com/Hou-Xiaoxuan/HUAWEI-CodeCraft2023/blob/46cb80c938d81af27b9b6f5c0c1448f1f92c9985/src/main.cpp#L27-L62">活跃总链</a> · <a href="https://github.com/Hou-Xiaoxuan/HUAWEI-CodeCraft2023/blob/46cb80c938d81af27b9b6f5c0c1448f1f92c9985/src/route_stupid.h#L678-L808"><code>give_pointing</code> 与状态机</a>。初始化时并查集合并可互达工作台区域、预计算工作台路径；领任务时根据收益、上游材料链奖励和预期耗时算 <code>expected_profit/expected_flame_cost</code>，选当前最高值。<a href="https://github.com/Hou-Xiaoxuan/HUAWEI-CodeCraft2023/blob/46cb80c938d81af27b9b6f5c0c1448f1f92c9985/src/route_stupid.h#L378-L497">图构建和区域路径</a> · <a href="https://github.com/Hou-Xiaoxuan/HUAWEI-CodeCraft2023/blob/46cb80c938d81af27b9b6f5c0c1448f1f92c9985/src/route_stupid.h#L258-L374">收益率选择</a>。</p>
+<p>控制层通过当前速度和加速度推算停车位置，按目标路径决定前进速度；方向控制也单独处理角加速度。<a href="https://github.com/Hou-Xiaoxuan/HUAWEI-CodeCraft2023/blob/46cb80c938d81af27b9b6f5c0c1448f1f92c9985/src/nav_navigate.h#L87-L144">速度和方向控制</a> · <a href="https://github.com/Hou-Xiaoxuan/HUAWEI-CodeCraft2023/blob/46cb80c938d81af27b9b6f5c0c1448f1f92c9985/src/nav_navigate.h#L147-L284">转向控制</a>。作者自述寻路用网格 BFS，碰撞处理是比赛主要瓶颈；源码把调度、路径、避碰、运动分别放在 <code>route_stupid.h</code>、<code>find_path_squre.h</code>、<code>nav_navigate.h</code>，适合对照模块边界。该方案没有决赛对抗代码。</p>
+<p><strong>Hou 的启用分支检查：</strong><code>find_path()</code> 实际串接 <code>get_ori_path()</code> 和 <code>get_smooth_path()</code>；同文件定义的 <code>smooth_path_again()</code> 没有被这个入口调用。<code>give_pointing()</code> 调用的是 <code>process_anticollision_2()</code>；旧版 <code>process_anticollision()</code> 函数整段被注释。因此读到二次平滑或旧避碰函数时，要先追调用方，不能据“存在”就算进实际方案。<a href="https://github.com/Hou-Xiaoxuan/HUAWEI-CodeCraft2023/blob/46cb80c938d81af27b9b6f5c0c1448f1f92c9985/src/find_path_squre.h#L310-L317">路径入口和实际平滑链</a> · <a href="https://github.com/Hou-Xiaoxuan/HUAWEI-CodeCraft2023/blob/46cb80c938d81af27b9b6f5c0c1448f1f92c9985/src/route_stupid.h#L794-L806">当前避碰调用</a> · <a href="https://github.com/Hou-Xiaoxuan/HUAWEI-CodeCraft2023/blob/46cb80c938d81af27b9b6f5c0c1448f1f92c9985/src/route_stupid.h#L499-L602">整段注释的旧版避碰</a>。</p>
+<h2 id="python-c">Python 到 C++ 的迁移点<a class="headerlink" href="#python-c" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>协议和索引</strong>：用明确的名称到整数映射解析 CSV/帧输入；避免把输入列顺序当成稳定 ID。输出格式、浮点精度和每帧时间预算都属于算法接口。</li>
+<li><strong>状态和回滚</strong>：把观测快照、规划状态、已预约的商品槽分开；对候选任务使用“试占—算可行性—提交或回滚”，并用断言检查需求守恒、预约唯一、路径起终点一致。</li>
+<li><strong>纯函数先行</strong>：先分别实现并对照 Python/C++ 小样例的评分、<code>ceil(0.95T)</code>、缓存递推、中心按流取最大、路径代价和停车距离。两端要喂相同的定制边界用例，而不是只比一个总分。</li>
+<li><strong>迁移的坑</strong>：<code>vector</code>/<code>array</code> 管所有权，足够大时用 <code>int64_t</code>；数组维度显式写成 <code>time/client/site/type</code>，不沿用三重裸指针。只迁移被主路径调用的逻辑，避免把旧分支、全局可变状态或 C++ 未定义行为当作策略。</li>
+</ul>
+<h2 id="_4">学习安排：对齐既定课程周，不增加总课时<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>你已有 Python、约 800 道算法题和运筹课基础。下面每个主练块都是 40 小时：2022 初赛放在 W1–W2 共 80 小时，2022 决赛放在 W14 的既定 40 小时回访；2023 放在 W6–W7 共 80 小时。完整题书重读和复杂运动控制标为选修，不另增必修总时长。</p>
+<h3 id="2022-w140">2022 W1：初赛模型与评分器（40 小时）<a class="headerlink" href="#2022-w140" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">工时</th>
+<th>exercises</th>
+<th>验收条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">6h</td>
+<td>从初赛规则摘要重建 QoS 严格门限、整数需求守恒、容量和 <code>ceil(0.95T)</code> 计费；手算 20 时刻分位数。</td>
+<td>能区分单时刻可行和跨时间段 v95 成本；说明最大流不优化尾部。</td>
+</tr>
+<tr>
+<td style="text-align: right;">7h</td>
+<td>Python 写独立评分器与合法性检查器，用自造 3 客户、3 站、8 时刻实例。</td>
+<td>严格 QoS、整数守恒、容量和 <code>ceil(0.95T)-1</code> 的边界用例全部过；非法解能定位约束。</td>
+</tr>
+<tr>
+<td style="text-align: right;">8h</td>
+<td>把纯评分内核迁移 C++：<code>vector</code>/<code>array</code>、<code>int64_t</code>、比较器、明确的输入名称索引。</td>
+<td>Python/C++ 对固定边界例成本完全相同；不依赖 CSV 列顺序隐式对齐。</td>
+</tr>
+<tr>
+<td style="text-align: right;">11h</td>
+<td>实现 QoS 稀疏邻接和初赛可拆分可行分配，加入需求守恒断言。</td>
+<td>对无容量、无 QoS 邻居和恰好填满等情况有明确处理；逐帧容量合法。</td>
+</tr>
+<tr>
+<td style="text-align: right;">5h</td>
+<td>用手造流量实现 v95 尾部搬迁，记录每次搬迁前后的两个站点序列。</td>
+<td>每步保持客户需求守恒和 QoS；能用 20 时刻双尖峰反例解释均值不变而总 v95 改变。</td>
+</tr>
+<tr>
+<td style="text-align: right;">3h</td>
+<td>记录固定种子基线和一项消融。</td>
+<td>报告输入、目标定义、合法率和耗时，不把小例下降写成比赛收益。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2022-w240">2022 W2：初赛策略复现与失败分析（40 小时）<a class="headerlink" href="#2022-w240" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">工时</th>
+<th>exercises</th>
+<th>验收条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">6h</td>
+<td>沿 Liheng 活跃调用链逐行阅读：读入、QoS 邻接、分配、搬迁、输出评分。</td>
+<td>能画出调用图；识别源码没有最大流，且迁移只在初赛可拆分规则下成立。</td>
+</tr>
+<tr>
+<td style="text-align: right;">8h</td>
+<td>复现源码的初始均分式分配，比较客户遍历顺序、站点容量和站点次序。</td>
+<td>固定需求下重现顺序敏感案例；每步守恒且容量不超限。</td>
+</tr>
+<tr>
+<td style="text-align: right;">9h</td>
+<td>改进一单位/整段尾部搬迁，建立局部候选接受准则。</td>
+<td>不接受违反 QoS/容量的候选；报告能区分“可行”与“实际降 v95”。</td>
+</tr>
+<tr>
+<td style="text-align: right;">9h</td>
+<td>把候选状态更新、评分和输入映射拆成小模块，做 Python/C++ 小样例对照。</td>
+<td>数组维度和索引语义明确；多组固定实例结果一致。</td>
+</tr>
+<tr>
+<td style="text-align: right;">5h</td>
+<td>随机生成小规模可拆分实例，检查贪心的失败边界及是否卡在无候选状态。</td>
+<td>能复现零可达节点、零剩余容量和迁移无改进；算法有退出/报告机制。</td>
+</tr>
+<tr>
+<td style="text-align: right;">3h</td>
+<td>写一页初赛策略说明。</td>
+<td>对每个启发式列出不变量、复杂度来源和一个失效条件，不宣称全局最优。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2022-w1440">2022 W14：决赛源码回访（40 小时，课程表已有）<a class="headerlink" href="#2022-w1440" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">工时</th>
+<th>exercises</th>
+<th>验收条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">6h</td>
+<td>对照决赛规则变化：单流不可拆、边缘 v95、中心逐流 max、缓存递推和正式赛 20 个 1% 节点。</td>
+<td>能解释初赛分流逻辑为什么不适用；题书练习版与正式赛变更点分开记录。</td>
+</tr>
+<tr>
+<td style="text-align: right;">7h</td>
+<td>手算缓存递推、中心 max-per-stream 例子和边缘 v95 例子。</td>
+<td>每个小例能独立算出成本组成；不把最大流或局部低负载当作 P95 最优。</td>
+</tr>
+<tr>
+<td style="text-align: right;">8h</td>
+<td>沿 Baymax <code>main→init→mount_func→solve→worker→reduce→rescue→verify→evaluate</code> 追启用分支。</td>
+<td>指出 <code>CPU_CORES=1</code>、活跃预分配/分配/迁移函数及未挂接分支。</td>
+</tr>
+<tr>
+<td style="text-align: right;">11h</td>
+<td>实现简化的不可拆需求分配和缓存预测器，并用完整时域校验器兜底。</td>
+<td>缓存越界、无接收节点、QoS 失败均能检出；4 个时刻的预测截断例由完整检查发现。</td>
+</tr>
+<tr>
+<td style="text-align: right;">5h</td>
+<td>选做同流集中、缓存感知接收端或边缘—中心—边缘迁移之一。</td>
+<td>小数据上只报告自造例的目标差异；每次变更后重新检查全部约束。</td>
+</tr>
+<tr>
+<td style="text-align: right;">3h</td>
+<td>写决赛策略审计记录。</td>
+<td>明确代码观察、作者自述、推断三种证据，不把结果描述成冠军策略。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2023-w6-c-40">2023 W6：交易调度与 C++ 状态（40 小时）<a class="headerlink" href="#2023-w6-c-40" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">工时</th>
+<th>exercises</th>
+<th>验收条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4h</td>
+<td>用本文阶段表列出初赛规则核心：机器人、物料槽、生产完成时间和终局约束。</td>
+<td>状态图能表示空载→买货→载货→卖出；明确输入状态和内部预约的区别。</td>
+</tr>
+<tr>
+<td style="text-align: right;">6h</td>
+<td>设计 C++ 帧解析和数据模型，对照 Python 字典/数据类。</td>
+<td>固定输入能解析并回显机器人/工作台 ID；数组映射不依赖输入行序。</td>
+</tr>
+<tr>
+<td style="text-align: right;">10h</td>
+<td>写买卖候选枚举：生产时序、到达时间、空槽预约、期末过滤。</td>
+<td>两车不会预约同一物料槽；失败候选能回滚，不污染共享状态。</td>
+</tr>
+<tr>
+<td style="text-align: right;">8h</td>
+<td>编写状态转移和买卖事件处理，按源码观察先后次序更新库存/预约。</td>
+<td>仅到达指定工作台才买卖；卖出才释放对应材料预约并更新资源状态。</td>
+</tr>
+<tr>
+<td style="text-align: right;">8h</td>
+<td>构造小型经济仿真，对比单趟利润/预计时间和生产链解锁价值。</td>
+<td>目标项可分别开关；能复现短期高收益任务挤占上游链条的案例。</td>
+</tr>
+<tr>
+<td style="text-align: right;">4h</td>
+<td>加入断言和日志。</td>
+<td>每帧决策可追溯到候选、预计时间和槽位状态。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2023-w740">2023 W7：路径、避让与决赛观察链（40 小时）<a class="headerlink" href="#2023-w740" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">工时</th>
+<th>exercises</th>
+<th>验收条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4h</td>
+<td>汇总复赛/决赛规则增量；只读本文阶段表和代码入口，完整任务书重读列为选修。</td>
+<td>能区分静态障碍、载货半径、对手属性和雷达估计输入。</td>
+</tr>
+<tr>
+<td style="text-align: right;">8h</td>
+<td>100×100 网格实现空载/载货两种 A* 净空规则及禁止切墙角。</td>
+<td>固定地图上返回有效路径或明确不可达；近障碍惩罚不冒充物理碰撞保证。</td>
+</tr>
+<tr>
+<td style="text-align: right;">8h</td>
+<td>缓存工作台间路径和可达性，按 4 个机器人状态选路线。</td>
+<td>缓存键含起终点与载货状态；地图不变时不重复静态寻路。</td>
+</tr>
+<tr>
+<td style="text-align: right;">8h</td>
+<td>做有限视野冲突预测、优先级和低优先级 BFS 避让点。</td>
+<td>有 head-on 与窄道测试；避让不改交易任务，临时障碍状态可恢复。</td>
+</tr>
+<tr>
+<td style="text-align: right;">6h</td>
+<td>静态阅读 Somebodyxxx final <code>main→radar→attack/seek</code>，实现简化的雷达极坐标点投影。</td>
+<td>区分估计点与敌方真实状态；遮挡/假点时保留普通搬运回退。</td>
+</tr>
+<tr>
+<td style="text-align: right;">4h</td>
+<td>对照 Hou 活跃调度与避碰路径，核验未调用平滑/旧避碰分支。</td>
+<td>能说明 <code>smooth_path_again</code> 和旧 <code>process_anticollision</code> 不在实际调用链。</td>
+</tr>
+<tr>
+<td style="text-align: right;">2h</td>
+<td>整理失败分类和阶段调用图。</td>
+<td>将规划、调度、碰撞预测与运动控制问题分开记录。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>选修，不计入上述 200 小时：</strong>逐页重读全部阶段题书；自行重建完整碰撞物理仿真、精细转向/加减速模型与雷达跟踪滤波。必修先理解运动接口并做简化控制，完成静态路径与有限预测，再按需要加深。</p>
+<h2 id="_5">阅读顺序和练习检查点<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>先规则摘要后源码</strong>：核心使用本文阶段表；逐页重读 2022/2023 全部任务书列为选修，适合需要精确复原比赛协议时再做。</li>
+<li><strong>2022 preliminary</strong>：Liheng <code>readQos → main 分配 → 尾部迁移 → v95</code>。逐行核对需求守恒与 <code>siteCounter</code> 归零条件。</li>
+<li><strong>2022 final</strong>：Baymax <code>CodeCraft-2022.cpp::main → solution.cpp::init → mount_func → solve → gen_solution_mthreads → reduce → rescue → verify → evaluate</code>；先检查启用分支，再读未挂接函数作反事实对照。</li>
+<li><strong>2023 preliminary</strong>：Somebody <code>main → Robot::seek → reserved → buy/sell → move</code>；标出 <code>func()</code> 计算值未被使用的地方。</li>
+<li><strong>2023 semifinal</strong>：<code>main → init_allpaths → simple_seek → conflict_avoidance → move_stable</code>；对比载货与空载路径、静态路径和短时避让。</li>
+<li><strong>2023 final</strong>：<code>main → radar_update_enermy_robot → stand_space_attack/simple_seek → conflict detection → move_stable</code>；把雷达估计误差和对抗策略分开记。</li>
+<li><strong>对照 Hou</strong>：读 <code>robot() → route_stupid::init → _give_pointing → process_anticollision_2 → nav_navigate::move_to</code>，重点比较状态机边界与作者自述的薄弱点。</li>
+</ol>
+<p><strong>读完的产物</strong>：两页模型摘要、一份每阶段实际调用图、一张每个启发式的状态不变量/失效条件表，以及两个独立小数据评分器。本文只做静态源码研究，没有执行仓库二进制，也没有声称复现任何榜单分数。</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; cjs
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../../..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.top", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.path", "navigation.prune", "navigation.instant", "navigation.instant.progress", "toc.follow", "navigation.tracking", "content.code.copy", "content.code.select", "content.code.annotate", "content.action.edit", "content.action.view"], "search": "../../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,5879 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="cjs 的运筹优化作品集与学习笔记，收录求解器实现、实验数据和建模方法。">
+      
+      
+        <meta name="author" content="cjs">
+      
+      
+        <link rel="canonical" href="https://fengmaker.github.io/my-website/%E8%BF%90%E7%AD%B9%E4%BC%98%E5%8C%96/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA%E4%B8%8E%E5%BB%BA%E6%A8%A1/%E8%BF%9E%E7%BB%AD%E4%BC%98%E5%8C%96%E8%AF%BE%E7%A8%8B/notes/week01/section_2_2_derivatives/">
+      
+      
+        <link rel="prev" href="../section_2_1_norms/">
+      
+      
+        <link rel="next" href="../section_2_4_convex_sets/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+    
+    
+      
+        <title>导数与自动微分 - cjs · 运筹优化</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#22" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../../../../.." title="cjs · 运筹优化" class="md-header__button md-logo" aria-label="cjs · 运筹优化" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            cjs · 运筹优化
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              导数与自动微分
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="deep-purple"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="deep-purple"  aria-label="跟随系统配色"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="跟随系统配色" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="分享" aria-label="分享" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fengmaker/my-website" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../../.." class="md-tabs__link">
+          
+  
+  
+    
+  
+  作品集
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../../../../../index/or_index/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  运筹优化
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../../../index/algorithm_introduction/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  算法笔记
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../../../%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  个人成长
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../../.." title="cjs · 运筹优化" class="md-nav__button md-logo" aria-label="cjs · 运筹优化" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    cjs · 运筹优化
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fengmaker/my-website" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../.." class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    作品集
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运筹优化
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    运筹优化
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学习地图
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    学习地图
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../index/or_index/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运筹优化知识库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E5%AD%A6%E4%B9%A0%E5%9C%B0%E5%9B%BE/%E7%B3%BB%E7%BB%9F%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统学习路线
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E5%AD%A6%E4%B9%A0%E5%9C%B0%E5%9B%BE/%E9%97%AE%E9%A2%98%E7%AE%97%E6%B3%95%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    问题—算法索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 · 基础理论与建模
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    01 · 基础理论与建模
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%8E%E5%AF%B9%E5%81%B6/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数学优化基础
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%93%E9%A2%98/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E5%9F%BA%E7%A1%80%E7%AC%94%E8%AE%B0/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性规划推导演练
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    连续优化课程
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2_4" id="__nav_2_2_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_2_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    连续优化课程
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../optimization_8week_learning_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    八周学习路线
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../week01_learning_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第一周学习计划
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_01-07_course_slides_overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    课程课件第 1–7 讲总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_1_1_optimization_overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最优化问题概述
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_1_2_sparse_optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    稀疏优化与 LASSO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_1_3_low_rank_matrix_completion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    低秩矩阵补全与 SVD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_1_4_deep_learning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    深度学习中的优化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_1_5_optimization_basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最优化的基本概念
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../exercises/chapter01_exercises_solutions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第一章习题详解
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_2_1_linear_algebra_quick_notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性代数速查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_2_1_norms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    向量与矩阵范数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    导数与自动微分
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    导数与自动微分
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 核心问题：知道当前成本，怎样判断下一步怎么调整？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 符号表：先区分标量、向量和矩阵
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 现实例子：围绕目标产量调整生产方案
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 梯度：把“小调整”转换成“成本的一阶变化”
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 梯度：把“小调整”转换成“成本的一阶变化”">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 梯度的定义为什么是一个向量？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 用生产例子理解方向和大小
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 海森矩阵与雅可比矩阵：对“变化率”继续求导
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 海森矩阵与雅可比矩阵：对“变化率”继续求导">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 海森矩阵描述边际成本怎样变化
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 雅可比矩阵适用于多个输出
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 泰勒展开：区分局部近似与严格等式
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 梯度利普希茨连续：限制边际成本的变化速度
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. 梯度利普希茨连续：限制边际成本的变化速度">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 定义与用途
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 不要混淆三个“大小”
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 下降引理：把一阶预测变成带误差保障的上界
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. 下降引理：把一阶预测变成带误差保障的上界">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 教材结论：二次上界
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-l2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 推导回顾：为什么会出现 \(L/2\)？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83-1l" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 为什么梯度下降常选步长 \(1/L\)？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#84" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4 完整数值例子：同一个函数，步长不同结果不同
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#85-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.5 教材推论 2.1：函数值误差与梯度大小的关系
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 疑惑澄清一：为什么矩阵也能有范数？谱范数是什么？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. 疑惑澄清一：为什么矩阵也能有范数？谱范数是什么？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 从“向量有多长”换成“变换最多放大多少倍”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 不用特征值，也能算一个谱范数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3 为什么海森矩阵可以用特征值计算谱范数？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 疑惑澄清二：为什么梯度光滑性等价于海森矩阵的谱范数有界？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. 疑惑澄清二：为什么梯度光滑性等价于海森矩阵的谱范数有界？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 先用局部近似建立直觉
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 方便记忆的一组明确假设
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#103" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.3 从海森矩阵界到梯度界：把沿途的变化累积起来
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#104" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.4 从梯度界到海森矩阵界：让两点无限接近
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 疑惑澄清三：“足够光滑”到底要求什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-222" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. §2.2.2 摘要：变量是一张矩阵，梯度也与它同形状
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12. §2.2.2 摘要：变量是一张矩阵，梯度也与它同形状">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#121" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1 现实动机与定义
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#122" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2 最简单的计算：展开后认出内积
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#123-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3 教材例 2.1 的常用结果
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#automatic-differentiation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. §2.2.3 自动微分：沿计算图使用链式法则
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="13. §2.2.3 自动微分：沿计算图使用链式法则">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#131" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.1 为什么需要自动微分？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#132" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.2 教材例子：一条输入可能通过多条路径影响结果
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#133" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.3 前向模式与反向模式
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#134" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.4 现实动机：复杂成本不必先展开，才能求导
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#135" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.5 前向模式：先选一个输入方向，再沿计算顺序求导
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#136" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.6 反向模式：从损失出发，累计每条路径的贡献
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#137" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.7 与雅可比矩阵的联系：为什么反向有转置？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#138-ad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.8 神经网络：反向传播是反向模式 AD 的具体应用
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#139-backward" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.9 backward() 与参数更新各做什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1310" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.10 本次材料中的疑惑与澄清
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. 易错点速查
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. 自测题
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        16. 一句话总结
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_2_4_convex_sets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    凸集、超平面与半空间
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E7%A6%BB%E6%95%A3%E4%BC%98%E5%8C%96/Ch_01/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    图论与离散数学
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/0-1%E5%8F%98%E9%87%8F%E5%BB%BA%E6%A8%A1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数学建模技巧
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E8%BF%90%E7%AD%B9%E5%AD%A6%E5%9F%BA%E7%A1%80/Chapter3/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    经典运筹学
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 · 求解算法体系
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    02 · 求解算法体系
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E7%B2%BE%E7%A1%AE%E7%AE%97%E6%B3%95/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    精确算法
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E5%90%AF%E5%8F%91%E5%BC%8F%E4%B8%8E%E5%85%83%E5%90%AF%E5%8F%91%E5%BC%8F/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    启发式与元启发式
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E7%BA%A6%E6%9D%9F%E8%A7%84%E5%88%92/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    约束规划与 CP-SAT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7/SAA/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    随机优化方法
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../../%E7%BB%8F%E5%85%B8%E4%BC%98%E5%8C%96%E9%97%AE%E9%A2%98/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 · 经典优化问题
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    03 · 经典优化问题
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E8%B7%AF%E5%BE%84%E8%A7%84%E5%88%92/%E9%97%AE%E9%A2%98%E8%B0%B1%E7%B3%BB/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    路径与物流优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E8%B0%83%E5%BA%A6%E4%B8%8E%E7%94%9F%E4%BA%A7/JSP/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    调度与生产优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E5%BA%94%E7%94%A8%E5%BB%BA%E6%A8%A1/FAP/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    航空分配与排班
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E5%BA%94%E7%94%A8%E5%BB%BA%E6%A8%A1/Max_k_cut/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    图与网络优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E8%B0%83%E5%BA%A6%E4%B8%8E%E7%94%9F%E4%BA%A7/UnitCommitmentProblem/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    能源优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 · 求解器与实验
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    04 · 求解器与实验
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E5%85%AC%E5%BC%8F%E4%B8%8E%E4%BB%A3%E7%A0%81%E5%86%99%E4%BD%9C%E8%A7%84%E8%8C%83/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    公式、伪代码与代码写作规范
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E5%AE%9E%E9%AA%8C%E8%A7%84%E8%8C%83/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据集与实验规范
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95/Bucket_opt_SPP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dijkstra 桶优化：Dial 与 Radix Heap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E6%B1%82%E8%A7%A3%E5%99%A8%E5%AE%9E%E8%AE%AD/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    求解器实训
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E8%B7%AF%E5%BE%84%E8%A7%84%E5%88%92/VRPTW/%E7%A0%94%E7%A9%B6%E6%96%B9%E6%A1%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    纯 Python VRPTW 求解器开发方案
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E9%A1%B9%E7%9B%AE%E4%B8%8E%E5%AE%9E%E9%AA%8C%E5%A4%8D%E7%8E%B0/%E4%B8%93%E9%A2%98%E4%B8%8E%E5%AE%9E%E9%AA%8C%E8%AE%B0%E5%BD%95%E6%A8%A1%E6%9D%BF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    专题与实验记录模板
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 · 资料与练习
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_6" id="__nav_2_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    05 · 资料与练习
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%A0%87%E7%AD%BE%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    标签索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99%E4%B8%8E%E8%AE%B8%E5%8F%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考资料与许可
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%9C%AC%E5%9C%B0%E8%B5%84%E6%96%99%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    本地资料索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E5%AE%9A%E4%BB%B7%E5%BA%93%E5%AD%98%E7%A0%94%E7%A9%B6%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    定价、库存与不确定性
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%93%E9%A2%98/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%8E%E5%AF%B9%E5%81%B6%E9%9D%A2%E8%AF%95%E9%A2%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性规划与对偶四十题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E7%AB%9E%E8%B5%9B%E8%AE%AD%E7%BB%83/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    竞赛训练
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93/%E8%BF%90%E7%AD%B9%E4%BC%98%E5%8C%96%E7%AE%97%E6%B3%95%E5%B2%97%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    面试题库
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E8%BF%90%E7%AD%B9%E5%AD%A6%E5%9F%BA%E7%A1%80/Works/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学习与课程资料
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E5%85%B6%E4%BB%96%E4%B8%93%E9%A2%98/VRPmeetsNeurIPS/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交叉研究与趣味优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E8%A7%A3%E8%B0%9C/CPSAT_1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CP-SAT 解谜
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../../index/algorithm_introduction/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    算法笔记
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../../%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    个人成长
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 核心问题：知道当前成本，怎样判断下一步怎么调整？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 符号表：先区分标量、向量和矩阵
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 现实例子：围绕目标产量调整生产方案
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 梯度：把“小调整”转换成“成本的一阶变化”
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 梯度：把“小调整”转换成“成本的一阶变化”">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 梯度的定义为什么是一个向量？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 用生产例子理解方向和大小
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 海森矩阵与雅可比矩阵：对“变化率”继续求导
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 海森矩阵与雅可比矩阵：对“变化率”继续求导">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 海森矩阵描述边际成本怎样变化
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 雅可比矩阵适用于多个输出
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 泰勒展开：区分局部近似与严格等式
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 梯度利普希茨连续：限制边际成本的变化速度
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. 梯度利普希茨连续：限制边际成本的变化速度">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 定义与用途
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 不要混淆三个“大小”
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 下降引理：把一阶预测变成带误差保障的上界
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. 下降引理：把一阶预测变成带误差保障的上界">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 教材结论：二次上界
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-l2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 推导回顾：为什么会出现 \(L/2\)？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83-1l" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 为什么梯度下降常选步长 \(1/L\)？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#84" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4 完整数值例子：同一个函数，步长不同结果不同
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#85-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.5 教材推论 2.1：函数值误差与梯度大小的关系
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 疑惑澄清一：为什么矩阵也能有范数？谱范数是什么？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. 疑惑澄清一：为什么矩阵也能有范数？谱范数是什么？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 从“向量有多长”换成“变换最多放大多少倍”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 不用特征值，也能算一个谱范数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3 为什么海森矩阵可以用特征值计算谱范数？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 疑惑澄清二：为什么梯度光滑性等价于海森矩阵的谱范数有界？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. 疑惑澄清二：为什么梯度光滑性等价于海森矩阵的谱范数有界？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 先用局部近似建立直觉
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 方便记忆的一组明确假设
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#103" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.3 从海森矩阵界到梯度界：把沿途的变化累积起来
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#104" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.4 从梯度界到海森矩阵界：让两点无限接近
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 疑惑澄清三：“足够光滑”到底要求什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-222" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. §2.2.2 摘要：变量是一张矩阵，梯度也与它同形状
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12. §2.2.2 摘要：变量是一张矩阵，梯度也与它同形状">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#121" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1 现实动机与定义
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#122" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2 最简单的计算：展开后认出内积
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#123-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3 教材例 2.1 的常用结果
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#automatic-differentiation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. §2.2.3 自动微分：沿计算图使用链式法则
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="13. §2.2.3 自动微分：沿计算图使用链式法则">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#131" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.1 为什么需要自动微分？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#132" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.2 教材例子：一条输入可能通过多条路径影响结果
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#133" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.3 前向模式与反向模式
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#134" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.4 现实动机：复杂成本不必先展开，才能求导
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#135" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.5 前向模式：先选一个输入方向，再沿计算顺序求导
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#136" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.6 反向模式：从损失出发，累计每条路径的贡献
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#137" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.7 与雅可比矩阵的联系：为什么反向有转置？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#138-ad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.8 神经网络：反向传播是反向模式 AD 的具体应用
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#139-backward" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.9 backward() 与参数更新各做什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1310" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.10 本次材料中的疑惑与澄清
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. 易错点速查
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. 自测题
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        16. 一句话总结
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+
+  <nav class="md-path" aria-label="导航栏" >
+    <ol class="md-path__list">
+      
+      
+        
+  
+  
+    
+    
+      
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../../../../index/or_index/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    运筹优化
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    01 · 基础理论与建模
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    连续优化课程
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%A0%87%E7%AD%BE%E7%B4%A2%E5%BC%95/#tag:凸优化" class="md-tag">凸优化</a>
+      
+    
+      
+      
+      
+      
+        <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%A0%87%E7%AD%BE%E7%B4%A2%E5%BC%95/#tag:连续优化" class="md-tag">连续优化</a>
+      
+    
+  </nav>
+
+
+  
+    <a href="https://github.com/fengmaker/my-website/edit/main/docs/运筹优化/基础理论与建模/连续优化课程/notes/week01/section_2_2_derivatives.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/fengmaker/my-website/raw/main/docs/运筹优化/基础理论与建模/连续优化课程/notes/week01/section_2_2_derivatives.md" title="查看本页的源代码" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
+    </a>
+  
+
+
+<h1 id="22">§2.2 导数：从局部变化，到可控的下降步长<a class="headerlink" href="#22" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>整理自 最优化的本地资料。文中本地原件的工作区位置见<a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%9C%AC%E5%9C%B0%E8%B5%84%E6%96%99%E7%B4%A2%E5%BC%95/">本地资料索引</a>。</p>
+<p>来源：《最优化：建模、算法与理论》第二版（本地原件 <code>最优化教材.pdf</code>） §2.2，教材 pp.28-36（PDF pp.46-54）；此前关于下降引理、谱范数与梯度光滑性的对话；2026-10-18 粘贴的自动微分、前向模式与反向传播讲解。
+学习状态：已整理本节主线；下降引理、谱范数、海森矩阵界及“足够光滑”的含义保留原有澄清；2026-10-18 已学习自动微分并补入完整数值例子和神经网络联系；矩阵求导保留摘要。独立掌握程度待自测。
+整理日期：2026-10-17；更新日期：2026-10-18。笔记归档不代表第 1 周或阶段 1 已通过验收。</p>
+</blockquote>
+<p>前置笔记：<a href="../section_2_1_norms/">§2.1 范数</a>、<a href="../section_2_1_linear_algebra_quick_notes/">线性代数快速笔记</a>。</p>
+<h2 id="1">1. 核心问题：知道当前成本，怎样判断下一步怎么调整？<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p>工厂正在调整两种产品的产量。你不只想知道当前成本，还想知道：哪种产量增加一点，成本会上升？怎样调整能降低成本？调整幅度太大，会不会反而增加成本？</p>
+<p>本节用不同层次的导数回答这些问题。</p>
+<table>
+<thead>
+<tr>
+<th>想回答的问题</th>
+<th>使用的工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>小幅调整方案，成本大约改变多少？</td>
+<td>梯度与一阶近似</td>
+</tr>
+<tr>
+<td>调整方案后，各项边际成本怎样变化？</td>
+<td>海森矩阵与二阶近似</td>
+</tr>
+<tr>
+<td>边际成本的变化会不会太剧烈？</td>
+<td>梯度利普希茨连续，即 <span class="arithmatex">\(L\)</span>-光滑</td>
+</tr>
+<tr>
+<td>怎样给调整后的成本一个可靠上界？</td>
+<td>二次上界，也常称下降引理</td>
+</tr>
+<tr>
+<td>决策变量是一整张矩阵，怎样求导？</td>
+<td>矩阵梯度与 Frobenius 内积</td>
+</tr>
+<tr>
+<td>函数由大量运算复合而成，怎样计算梯度？</td>
+<td>自动微分与链式法则</td>
+</tr>
+</tbody>
+</table>
+<p><strong>主线：用导数建立局部模型，再用光滑性控制模型误差。</strong></p>
+<h2 id="2">2. 符号表：先区分标量、向量和矩阵<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<p>本文涉及长度和光滑性的公式统一使用欧氏范数；矩阵变量的长度使用 Frobenius 范数。不同变量的现实单位和尺度应先统一，再使用这些几何解释。</p>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>维度或类型</th>
+<th>现实含义与作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(n,m,r\)</span></td>
+<td>正整数</td>
+<td>决策数量、输出数量或矩阵分解的中间维度</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(D\)</span></td>
+<td><span class="arithmatex">\(\mathbb R^n\)</span> 的子集</td>
+<td>函数的研究区域；有关假设在各处注明</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(f:D\to\mathbb R\)</span></td>
+<td>标量值函数</td>
+<td>将方案变成一个成本或损失值</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x,y\)</span></td>
+<td><span class="arithmatex">\(\mathbb R^n\)</span> 中的列向量</td>
+<td>当前方案与另一个方案</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p,d,\Delta x\)</span></td>
+<td><span class="arithmatex">\(\mathbb R^n\)</span> 中的列向量</td>
+<td>调整量；常令 <span class="arithmatex">\(d=y-x\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\nabla f(x)\)</span></td>
+<td><span class="arithmatex">\(n\times1\)</span> 向量</td>
+<td>当前各决策的边际成本；描述函数的一阶变化</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(H_f(x)=\nabla^2f(x)\)</span></td>
+<td><span class="arithmatex">\(n\times n\)</span> 矩阵</td>
+<td>梯度的导数；描述边际成本如何随方案变化</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(F:D\to\mathbb R^m\)</span></td>
+<td>向量值函数</td>
+<td>同时输出多个数量，如资源消耗或残差</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(J_F(x)\)</span></td>
+<td><span class="arithmatex">\(m\times n\)</span> 矩阵</td>
+<td><span class="arithmatex">\(F\)</span> 的雅可比矩阵；描述多个输出的一阶变化</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(A\)</span></td>
+<td>一般为 <span class="arithmatex">\(m\times n\)</span> 矩阵</td>
+<td>线性变换；个别例子会另行指定尺寸</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(u,v\)</span></td>
+<td><span class="arithmatex">\(\mathbb R^n\)</span> 中的向量</td>
+<td>用来比较不同调整方向；<span class="arithmatex">\(u\)</span> 常取单位长度</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\|x\|_2,\|A\|_2\)</span></td>
+<td>非负标量</td>
+<td>分别为向量欧氏长度、矩阵谱范数</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(L&gt;0\)</span></td>
+<td>标量</td>
+<td>在整个研究区域内，对梯度变化速度的统一上界</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\alpha&gt;0\)</span></td>
+<td>标量</td>
+<td>梯度下降步长；控制一次调整的幅度</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(t,\theta,h\)</span></td>
+<td>标量</td>
+<td>线段参数、中间点参数或很小的移动距离</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x^*\)</span></td>
+<td><span class="arithmatex">\(\mathbb R^n\)</span> 中的向量</td>
+<td>全局极小点；<span class="arithmatex">\(f^*=f(x^*)\)</span> 是最优目标值</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(X,V,G\)</span></td>
+<td><span class="arithmatex">\(m\times n\)</span> 矩阵</td>
+<td>矩阵变量、扰动方向、与变量同形状的梯度</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\langle G,V\rangle_F\)</span></td>
+<td>标量</td>
+<td><span class="arithmatex">\(\operatorname{Tr}(G^TV)=\sum_{i,j}G_{ij}V_{ij}\)</span>，矩阵内积</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(Q,\Lambda,\lambda_i\)</span></td>
+<td>方阵、对角矩阵、标量</td>
+<td>正交坐标变换、特征值对角阵、带符号的方向伸缩倍数</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(I_n\)</span></td>
+<td><span class="arithmatex">\(n\times n\)</span> 矩阵</td>
+<td>单位矩阵；<span class="arithmatex">\(Q^TQ=I_n\)</span> 表示 <span class="arithmatex">\(Q\)</span> 为正交矩阵</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. 现实例子：围绕目标产量调整生产方案<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<p>把两种产品相对目标产量的偏差记为二维向量 <span class="arithmatex">\(x=(x_1,x_2)^T\)</span>。这里的变量是<strong>偏差</strong>，所以允许负数。假设偏差成本为</p>
+<div class="arithmatex">\[
+f(x_1,x_2)=x_1^2+2x_2^2.
+\]</div>
+<p>第二种产品的偏差惩罚更重。当前方案取 <span class="arithmatex">\(x=(1,1)^T\)</span>，成本为 <span class="arithmatex">\(3\)</span>。</p>
+<p>这个例子贯穿下文：先判断怎么调整，再判断边际成本变化有多快，最后选择调整幅度。</p>
+<h2 id="4">4. 梯度：把“小调整”转换成“成本的一阶变化”<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<h3 id="41">4.1 梯度的定义为什么是一个向量？<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
+<p>对标量成本函数，每一个决策变量都有一个边际成本。把这些边际成本排成列向量，就得到梯度：</p>
+<div class="arithmatex">\[
+\nabla f(x)=
+\begin{bmatrix}
+\dfrac{\partial f}{\partial x_1}\\
+\vdots\\
+\dfrac{\partial f}{\partial x_n}
+\end{bmatrix}.
+\]</div>
+<p>教材定义 2.2 更强调它的作用：若函数在 <span class="arithmatex">\(x\)</span> 可微，那么对小扰动 <span class="arithmatex">\(p\)</span>，</p>
+<div class="arithmatex">\[
+f(x+p)=f(x)+\nabla f(x)^Tp+o(\|p\|_2).
+\]</div>
+<p>其中 <span class="arithmatex">\(o(\|p\|_2)\)</span> 表示误差除以 <span class="arithmatex">\(\|p\|_2\)</span> 后趋于零。因此，小调整时可以使用一阶近似</p>
+<div class="arithmatex">\[
+f(x+p)-f(x)\approx\nabla f(x)^Tp.
+\]</div>
+<p>维度检查：<span class="arithmatex">\((1\times n)(n\times1)\)</span> 得到标量，正好对应成本变化。</p>
+<p><strong>注意：各个偏导数存在，单独这一点不足以保证多元函数可微。</strong> 教材的可微要求是一份能够处理所有小扰动的线性近似；偏导数连续是保证可微的一个常用充分条件。</p>
+<h3 id="42">4.2 用生产例子理解方向和大小<a class="headerlink" href="#42" title="Permanent link">&para;</a></h3>
+<p>对上面的成本函数，</p>
+<div class="arithmatex">\[
+\nabla f(x)=\begin{bmatrix}2x_1\\4x_2\end{bmatrix},
+\qquad
+\nabla f(1,1)=\begin{bmatrix}2\\4\end{bmatrix}.
+\]</div>
+<p>若只让第一种偏差增加 <span class="arithmatex">\(0.01\)</span>，一阶预测成本增加约 <span class="arithmatex">\(2\times0.01=0.02\)</span>；若只让第二种偏差增加 <span class="arithmatex">\(0.01\)</span>，预测增加约 <span class="arithmatex">\(0.04\)</span>。</p>
+<p>在欧氏长度固定的单位方向 <span class="arithmatex">\(u\)</span> 上，方向导数为 <span class="arithmatex">\(\nabla f(x)^Tu\)</span>。梯度非零时，最陡上升的单位方向为 <span class="arithmatex">\(\nabla f(x)/\|\nabla f(x)\|_2\)</span>，最陡下降的单位方向为其负方向。</p>
+<p>沿负梯度取扰动 <span class="arithmatex">\(p=-\alpha\nabla f(x)\)</span>，有</p>
+<div class="arithmatex">\[
+\nabla f(x)^Tp=-\alpha\|\nabla f(x)\|_2^2&lt;0
+\qquad\text{（梯度非零时）}.
+\]</div>
+<p>这解释了为什么选择负梯度方向。但一阶近似还没有告诉我们，多大的 <span class="arithmatex">\(\alpha\)</span> 能保证实际成本下降。</p>
+<h2 id="5">5. 海森矩阵与雅可比矩阵：对“变化率”继续求导<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 海森矩阵描述边际成本怎样变化<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<p>在梯度可微时，海森矩阵的元素为</p>
+<div class="arithmatex">\[
+[H_f(x)]_{ij}
+=\frac{\partial}{\partial x_j}
+\left(\frac{\partial f(x)}{\partial x_i}\right).
+\]</div>
+<p>第 <span class="arithmatex">\(i\)</span> 行、第 <span class="arithmatex">\(j\)</span> 列回答：第 <span class="arithmatex">\(j\)</span> 个决策变化时，第 <span class="arithmatex">\(i\)</span> 个边际成本怎样变化？对角元素描述自身影响，非对角元素描述交叉影响。</p>
+<p>本例有</p>
+<div class="arithmatex">\[
+H_f(x)=\begin{bmatrix}2&amp;0\\0&amp;4\end{bmatrix}.
+\]</div>
+<p>第一项边际成本随第一项偏差以速率 <span class="arithmatex">\(2\)</span> 变化，第二项以速率 <span class="arithmatex">\(4\)</span> 变化；交叉项为零。</p>
+<p>若 <span class="arithmatex">\(f\)</span> 二阶连续可微，即 <span class="arithmatex">\(f\in C^2\)</span>，混合偏导数相等，海森矩阵为实对称矩阵。</p>
+<h3 id="52">5.2 雅可比矩阵适用于多个输出<a class="headerlink" href="#52" title="Permanent link">&para;</a></h3>
+<p>对向量函数 <span class="arithmatex">\(F:\mathbb R^n\to\mathbb R^m\)</span>，雅可比矩阵为</p>
+<div class="arithmatex">\[
+[J_F(x)]_{ij}=\frac{\partial F_i(x)}{\partial x_j},
+\qquad
+F(x+p)\approx F(x)+J_F(x)p.
+\]</div>
+<p>每一行对应一个输出，每一列对应一个输入。标量函数的雅可比为梯度的转置；将梯度本身看作向量函数时，有</p>
+<div class="arithmatex">\[
+\boxed{J_{\nabla f}(x)=H_f(x)}.
+\]</div>
+<p>因此，梯度的小变化满足</p>
+<div class="arithmatex">\[
+\nabla f(x+\Delta x)-\nabla f(x)
+\approx H_f(x)\Delta x.
+\]</div>
+<p>这条近似是理解海森矩阵与光滑性关系的直觉起点；后文会用积分给出严格结论。</p>
+<h2 id="6">6. 泰勒展开：区分局部近似与严格等式<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<p>导数的用途是建立容易计算的局部模型。二阶连续可微时，常用的二阶近似为</p>
+<div class="arithmatex">\[
+f(x+p)\approx f(x)+\nabla f(x)^Tp
++\frac12p^TH_f(x)p.
+\]</div>
+<p>这里 <span class="arithmatex">\(p^TH_f(x)p\)</span> 是沿调整方向的二阶变化量，是标量。严格的局部表达是把上式的近似号换成等号，再加上 <span class="arithmatex">\(o(\|p\|_2^2)\)</span>。</p>
+<p>教材定理 2.1 还给出以下严格关系。假设相应导数连续，且连接 <span class="arithmatex">\(x\)</span> 与 <span class="arithmatex">\(x+p\)</span> 的线段位于定义域内：</p>
+<div class="arithmatex">\[
+f(x+p)=f(x)+\nabla f(x+\theta_1p)^Tp,
+\qquad \theta_1\in(0,1),
+\]</div>
+<div class="arithmatex">\[
+\nabla f(x+p)-\nabla f(x)
+=\int_0^1H_f(x+tp)p\,dt,
+\]</div>
+<div class="arithmatex">\[
+f(x+p)=f(x)+\nabla f(x)^Tp
++\frac12p^TH_f(x+\theta_2p)p,
+\qquad \theta_2\in(0,1).
+\]</div>
+<p>第一式要求连续可微，后两式要求二阶连续可微。两个中间点参数 <span class="arithmatex">\(\theta_1,\theta_2\)</span> 不必相同，也通常不知道具体数值。</p>
+<p><strong>不要把中间点处的海森矩阵直接替换为 <span class="arithmatex">\(H_f(x)\)</span>，然后仍写成严格等式。</strong> 对二次函数，海森矩阵恒定，二阶模型才恰好精确；本节的生产例子就是这种情况。</p>
+<h2 id="7">7. 梯度利普希茨连续：限制边际成本的变化速度<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<h3 id="71">7.1 定义与用途<a class="headerlink" href="#71" title="Permanent link">&para;</a></h3>
+<p>教材定义 2.4：若存在一个统一常数 <span class="arithmatex">\(L&gt;0\)</span>，使任意 <span class="arithmatex">\(x,y\in D\)</span> 满足</p>
+<div class="arithmatex">\[
+\boxed{
+\|\nabla f(y)-\nabla f(x)\|_2
+\le L\|y-x\|_2,
+}
+\]</div>
+<p>则称梯度为 <span class="arithmatex">\(L\)</span>-利普希茨连续，也称 <span class="arithmatex">\(f\)</span> 为 <span class="arithmatex">\(L\)</span>-光滑。</p>
+<p>直觉解释：两个方案很接近时，各项边际成本也不会相差得过于剧烈。知道这个统一限制，才有办法控制一阶模型的误差。</p>
+<p><span class="arithmatex">\(L\)</span> 是上界，不要求恰好为最小上界。若 <span class="arithmatex">\(L=4\)</span> 有效，<span class="arithmatex">\(L=5\)</span> 也有效，但用它选择步长通常更保守。常数还取决于研究区域。</p>
+<h3 id="72">7.2 不要混淆三个“大小”<a class="headerlink" href="#72" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>数量</th>
+<th>它衡量什么？</th>
+<th>是否只依赖当前位置？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\|\nabla f(x)\|_2\)</span></td>
+<td>当前最陡上升率有多大</td>
+<td>是</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\|H_f(x)\|_2\)</span></td>
+<td>当前梯度在各方向上的最大瞬时变化率</td>
+<td>是</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(L\)</span></td>
+<td>整个研究区域内对梯度变化速度的统一限制</td>
+<td>否，需要覆盖区域内所有点</td>
+</tr>
+</tbody>
+</table>
+<p>例如一维函数</p>
+<div class="arithmatex">\[
+f(x)=1000x+\frac12x^2
+\]</div>
+<p>有 <span class="arithmatex">\(f'(x)=1000+x\)</span>、<span class="arithmatex">\(f''(x)=1\)</span>。在 <span class="arithmatex">\(x=0\)</span> 处梯度大小是 <span class="arithmatex">\(1000\)</span>，但梯度变化满足 <span class="arithmatex">\(L=1\)</span>。</p>
+<p>所以，<strong><span class="arithmatex">\(L\)</span> 约束的是梯度差，不是梯度本身的大小。</strong></p>
+<h2 id="8">8. 下降引理：把一阶预测变成带误差保障的上界<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<h3 id="81">8.1 教材结论：二次上界<a class="headerlink" href="#81" title="Permanent link">&para;</a></h3>
+<p>教材引理 2.1 假设定义域为 <span class="arithmatex">\(\mathbb R^n\)</span>，且函数 <span class="arithmatex">\(L\)</span>-光滑，则</p>
+<div class="arithmatex">\[
+\boxed{
+f(y)\le f(x)+\nabla f(x)^T(y-x)
++\frac L2\|y-x\|_2^2.
+}
+\]</div>
+<p>教材随后说明，定义域条件可放宽到凸区域，只要导数有意义且整条连接线段都在区域内。这里不要求函数凸。</p>
+<p>右边由三部分组成：当前成本、一阶预测变化、对预测误差的二次补偿。它是一个关于新方案 <span class="arithmatex">\(y\)</span> 的二次上界。</p>
+<p>“下降引理”这个名称并不意味着任意 <span class="arithmatex">\(y\)</span> 都降低成本；必须选择让右边小于 <span class="arithmatex">\(f(x)\)</span> 的新方案。</p>
+<h3 id="82-l2">8.2 推导回顾：为什么会出现 <span class="arithmatex">\(L/2\)</span>？<a class="headerlink" href="#82-l2" title="Permanent link">&para;</a></h3>
+<p>令 <span class="arithmatex">\(d=y-x\)</span>，沿线段从 <span class="arithmatex">\(x\)</span> 走到 <span class="arithmatex">\(y\)</span>。一阶预测的误差可以严格写为</p>
+<div class="arithmatex">\[
+f(y)-f(x)-\nabla f(x)^Td
+=\int_0^1
+\bigl(\nabla f(x+td)-\nabla f(x)\bigr)^Td\,dt.
+\]</div>
+<p>先用柯西–施瓦茨不等式控制内积，再使用梯度的利普希茨条件：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+f(y)-f(x)-\nabla f(x)^Td
+&amp;\le\int_0^1
+\|\nabla f(x+td)-\nabla f(x)\|_2\|d\|_2\,dt\\
+&amp;\le\int_0^1Lt\|d\|_2^2\,dt\\
+&amp;=\frac L2\|d\|_2^2.
+\end{aligned}
+\]</div>
+<p>关键是 <span class="arithmatex">\(\|x+td-x\|_2=t\|d\|_2\)</span>，所以被积函数中出现 <span class="arithmatex">\(t\)</span>；积分 <span class="arithmatex">\(\int_0^1t\,dt=1/2\)</span>，得到系数 <span class="arithmatex">\(L/2\)</span>。</p>
+<h3 id="83-1l">8.3 为什么梯度下降常选步长 <span class="arithmatex">\(1/L\)</span>？<a class="headerlink" href="#83-1l" title="Permanent link">&para;</a></h3>
+<p>以下是下降引理的直接应用，用来衔接本次对话中的步长问题。记下一步为向量 <span class="arithmatex">\(x^+=x-\alpha\nabla f(x)\)</span>。代入上界：</p>
+<div class="arithmatex">\[
+\boxed{
+f(x^+)\le f(x)
+-\alpha\left(1-\frac{L\alpha}{2}\right)
+\|\nabla f(x)\|_2^2.
+}
+\]</div>
+<p>当梯度非零且 <span class="arithmatex">\(0&lt;\alpha&lt;2/L\)</span> 时，右侧严格小于 <span class="arithmatex">\(f(x)\)</span>，从而保证下降。前提是新点及连接线段位于适用区域内；这正是无约束梯度步的分析。</p>
+<p>特别地，取 <span class="arithmatex">\(\alpha=1/L\)</span>，有</p>
+<div class="arithmatex">\[
+f\left(x-\frac1L\nabla f(x)\right)
+\le f(x)-\frac1{2L}\|\nabla f(x)\|_2^2.
+\]</div>
+<p>这一步还最小化了下降引理给出的二次上界。它不一定是使真实函数沿负梯度方向下降最多的步长。</p>
+<p>边界也要记清：<span class="arithmatex">\(\alpha=2/L\)</span> 时，上界只保证不增；<span class="arithmatex">\(\alpha&gt;2/L\)</span> 时，这个引理不再保证下降，不代表每一次都一定上升。</p>
+<h3 id="84">8.4 完整数值例子：同一个函数，步长不同结果不同<a class="headerlink" href="#84" title="Permanent link">&para;</a></h3>
+<p>仍取 <span class="arithmatex">\(f(x)=x_1^2+2x_2^2\)</span>，其最小有效光滑常数为 <span class="arithmatex">\(L=4\)</span>（下一部分解释）。在 <span class="arithmatex">\(x=(1,1)^T\)</span> 处，</p>
+<div class="arithmatex">\[
+f(x)=3,\qquad
+\nabla f(x)=\begin{bmatrix}2\\4\end{bmatrix},\qquad
+\|\nabla f(x)\|_2^2=20.
+\]</div>
+<p>取 <span class="arithmatex">\(\alpha=1/4\)</span>：</p>
+<div class="arithmatex">\[
+x^+=\begin{bmatrix}1\\1\end{bmatrix}
+-\frac14\begin{bmatrix}2\\4\end{bmatrix}
+=\begin{bmatrix}1/2\\0\end{bmatrix},
+\qquad f(x^+)=\frac14.
+\]</div>
+<p>引理保证 <span class="arithmatex">\(f(x^+)\le3-20/8=1/2\)</span>；实际值为 <span class="arithmatex">\(1/4\)</span>，满足保证。上界允许比真实值更大。</p>
+<p>若改用 <span class="arithmatex">\(\alpha=0.6&gt;2/L=0.5\)</span>，则 <span class="arithmatex">\(x^+=(-0.2,-1.4)^T\)</span>，新成本为 <span class="arithmatex">\(3.96\)</span>，超过原来的 <span class="arithmatex">\(3\)</span>。这说明方向正确也可能因为幅度太大而增加成本。</p>
+<h3 id="85-21">8.5 教材推论 2.1：函数值误差与梯度大小的关系<a class="headerlink" href="#85-21" title="Permanent link">&para;</a></h3>
+<p>若定义域是 <span class="arithmatex">\(\mathbb R^n\)</span>、函数 <span class="arithmatex">\(L\)</span>-光滑，并且存在全局极小点 <span class="arithmatex">\(x^*\)</span>，则</p>
+<div class="arithmatex">\[
+\boxed{
+\frac1{2L}\|\nabla f(x)\|_2^2
+\le f(x)-f(x^*).
+}
+\]</div>
+<p>理由是：取步长 <span class="arithmatex">\(1/L\)</span> 的新点，其函数值不会低于全局最优值，再接上上一条下降保证即可。这个结论也不要求凸性。</p>
+<p><strong>不等号方向不能读反。</strong> 它给出目标值误差的下界：目标值已接近最优时，梯度必须小；单凭这个式子，不能由梯度小推出目标值已接近全局最优。</p>
+<p>例如 <span class="arithmatex">\(f(x)=\cos x\)</span> 是 <span class="arithmatex">\(1\)</span>-光滑函数，全局最小值为 <span class="arithmatex">\(-1\)</span>，但在 <span class="arithmatex">\(x=0\)</span> 处梯度为零、函数值为 <span class="arithmatex">\(1\)</span>，仍与最优值相差 <span class="arithmatex">\(2\)</span>。</p>
+<h2 id="9">9. 疑惑澄清一：为什么矩阵也能有范数？谱范数是什么？<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<h3 id="91">9.1 从“向量有多长”换成“变换最多放大多少倍”<a class="headerlink" href="#91" title="Permanent link">&para;</a></h3>
+<p>本次对话中的疑惑是：向量可以量长度，矩阵只是一张数表，为什么也能量大小？</p>
+<p>关键是换一个角度：把矩阵 <span class="arithmatex">\(A\in\mathbb R^{m\times n}\)</span> 看成线性变换 <span class="arithmatex">\(v\mapsto Av\)</span>。不同方向的向量可能被放大不同倍数。谱范数问的是最大长度放大倍数：</p>
+<div class="arithmatex">\[
+\boxed{
+\|A\|_2
+=\max_{v\ne0}\frac{\|Av\|_2}{\|v\|_2}
+=\max_{\|u\|_2=1}\|Au\|_2.
+}
+\]</div>
+<p>为什么可以只看单位向量？因为令 <span class="arithmatex">\(u=v/\|v\|_2\)</span>，就有 <span class="arithmatex">\(Av=\|v\|_2Au\)</span>，比值中的原长度会约掉。真正影响放大倍数的是方向。</p>
+<p>从定义立即得到一个后面反复使用的工具：</p>
+<div class="arithmatex">\[
+\boxed{\|Av\|_2\le\|A\|_2\|v\|_2.}
+\]</div>
+<p>这里向量和矩阵都写下标 <span class="arithmatex">\(2\)</span>，但一个是欧氏长度，一个是欧氏长度诱导的算子范数。</p>
+<h3 id="92">9.2 不用特征值，也能算一个谱范数<a class="headerlink" href="#92" title="Permanent link">&para;</a></h3>
+<p>取二维矩阵及单位向量</p>
+<div class="arithmatex">\[
+A=\begin{bmatrix}2&amp;0\\0&amp;3\end{bmatrix},
+\qquad u=\begin{bmatrix}a\\b\end{bmatrix},
+\qquad a^2+b^2=1.
+\]</div>
+<p>那么</p>
+<div class="arithmatex">\[
+\|Au\|_2^2=4a^2+9b^2
+\le9(a^2+b^2)=9.
+\]</div>
+<p>当 <span class="arithmatex">\(u=(0,1)^T\)</span> 时取到等号，所以 <span class="arithmatex">\(\|A\|_2=3\)</span>。</p>
+<p>几何解释：这个矩阵把单位圆变成椭圆，最长半轴的长度就是最大放大倍数。对一般矩阵，图像也可能退化成线段或一个点。</p>
+<p>正交矩阵 <span class="arithmatex">\(Q\)</span> 保持长度，因此 <span class="arithmatex">\(\|Q\|_2=1\)</span>。可复习已有可视化：<a href="../../../visualizations/operator-norm-explainer.html">矩阵的最大放大倍数与正交旋转</a>。</p>
+<h3 id="93">9.3 为什么海森矩阵可以用特征值计算谱范数？<a class="headerlink" href="#93" title="Permanent link">&para;</a></h3>
+<p>二阶连续可微时，海森矩阵实对称，存在正交分解</p>
+<div class="arithmatex">\[
+H=Q\Lambda Q^T,
+\qquad
+\Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_n).
+\]</div>
+<p>前后的正交变换保持长度，对角矩阵各方向的长度放大倍数为 <span class="arithmatex">\(|\lambda_i|\)</span>，因此</p>
+<div class="arithmatex">\[
+\boxed{\|H\|_2=\max_i|\lambda_i(H)|.}
+\]</div>
+<p>所以生产例子的海森矩阵 <span class="arithmatex">\(\operatorname{diag}(2,4)\)</span> 的谱范数是 <span class="arithmatex">\(4\)</span>，对应最小光滑常数 <span class="arithmatex">\(L=4\)</span>。</p>
+<p>必须取绝对值。例如 <span class="arithmatex">\(f(x)=-x^2\)</span> 的海森矩阵是 <span class="arithmatex">\([-2]\)</span>，谱范数为 <span class="arithmatex">\(2\)</span>。光滑性允许负曲率，不等于凸性。</p>
+<p>这个“最大特征值绝对值”公式适用于实对称矩阵；一般矩阵的谱范数是最大奇异值，不能直接套用最大特征值绝对值。</p>
+<h2 id="10">10. 疑惑澄清二：为什么梯度光滑性等价于海森矩阵的谱范数有界？<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
+<p>这一部分是本次对话的补充澄清，衔接教材中的梯度、海森矩阵和光滑性定义。</p>
+<h3 id="101">10.1 先用局部近似建立直觉<a class="headerlink" href="#101" title="Permanent link">&para;</a></h3>
+<p>由于海森矩阵是梯度的导数，</p>
+<div class="arithmatex">\[
+\nabla f(x+\Delta x)-\nabla f(x)
+\approx H_f(x)\Delta x.
+\]</div>
+<p>若 <span class="arithmatex">\(\|H_f(x)\|_2\le L\)</span>，就有</p>
+<div class="arithmatex">\[
+\|H_f(x)\Delta x\|_2\le L\|\Delta x\|_2.
+\]</div>
+<p>这解释了海森矩阵为什么能限制梯度的局部变化。但是，近似式不能直接当成任意两点之间的严格利普希茨不等式。</p>
+<h3 id="102">10.2 方便记忆的一组明确假设<a class="headerlink" href="#102" title="Permanent link">&para;</a></h3>
+<p>假设 <span class="arithmatex">\(D\subseteq\mathbb R^n\)</span> 是开凸集，且 <span class="arithmatex">\(f\in C^2(D)\)</span>。在这些条件下，</p>
+<div class="arithmatex">\[
+\boxed{
+\begin{aligned}
+&amp;\|\nabla f(y)-\nabla f(x)\|_2
+\le L\|y-x\|_2,\quad\forall x,y\in D\\
+&amp;\qquad\Longleftrightarrow\\
+&amp;\|H_f(z)\|_2\le L,\quad\forall z\in D.
+\end{aligned}
+}
+\]</div>
+<p>这里海森矩阵界必须在<strong>整个研究区域</strong>成立；只检查当前点不够。</p>
+<h3 id="103">10.3 从海森矩阵界到梯度界：把沿途的变化累积起来<a class="headerlink" href="#103" title="Permanent link">&para;</a></h3>
+<p>令 <span class="arithmatex">\(d=y-x\)</span>。用泰勒积分关系和谱范数性质：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\|\nabla f(y)-\nabla f(x)\|_2
+&amp;=\left\|\int_0^1H_f(x+td)d\,dt\right\|_2\\
+&amp;\le\int_0^1\|H_f(x+td)\|_2\|d\|_2\,dt\\
+&amp;\le\int_0^1L\|d\|_2\,dt\\
+&amp;=L\|y-x\|_2.
+\end{aligned}
+\]</div>
+<p>直觉是：每一小段上的梯度变化都受统一上界控制，沿整条线段累积后，两端的梯度差也受到控制。积分不等式才是严格依据。</p>
+<h3 id="104">10.4 从梯度界到海森矩阵界：让两点无限接近<a class="headerlink" href="#104" title="Permanent link">&para;</a></h3>
+<p>固定一点 <span class="arithmatex">\(x\)</span> 和任意单位方向 <span class="arithmatex">\(u\)</span>。取足够小的 <span class="arithmatex">\(h&gt;0\)</span>，由梯度利普希茨条件，</p>
+<div class="arithmatex">\[
+\left\|
+\frac{\nabla f(x+hu)-\nabla f(x)}{h}
+\right\|_2\le L.
+\]</div>
+<p>令 <span class="arithmatex">\(h\to0^+\)</span>，梯度的导数给出 <span class="arithmatex">\(\|H_f(x)u\|_2\le L\)</span>。这对每个单位方向都成立，对方向取最大值就得到 <span class="arithmatex">\(\|H_f(x)\|_2\le L\)</span>。</p>
+<h2 id="11">11. 疑惑澄清三：“足够光滑”到底要求什么？<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
+<p>“足够光滑”必须结合所使用的结论来解释。对上一节的等价刻画，<strong>开凸区域上二阶连续可微</strong>是一组方便、明确的充分正则条件。</p>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>在推导中解决什么问题？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>二阶连续可微 <span class="arithmatex">\(f\in C^2(D)\)</span></td>
+<td>梯度可微、海森矩阵存在且连续，可以直接使用沿线段的积分公式</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(D\)</span> 是凸集</td>
+<td>任意两点的整条连接线段都留在研究区域内</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(D\)</span> 是开集</td>
+<td>每一点附近都能沿任意方向移动足够小的距离，使用导数极限</td>
+</tr>
+<tr>
+<td>存在统一界 <span class="arithmatex">\(\|H_f(z)\|_2\le L\)</span></td>
+<td>所有位置和方向都由同一个常数控制，得到区域内的 <span class="arithmatex">\(L\)</span>-光滑性</td>
+</tr>
+</tbody>
+</table>
+<p>不要由此误解为“二阶连续可微就自动存在一个全局有限的 <span class="arithmatex">\(L\)</span>”。例如 <span class="arithmatex">\(f(x)=x^4\)</span> 虽然无限次可导，但 <span class="arithmatex">\(f''(x)=12x^2\)</span> 在整个实数轴上无界，所以不是全局 <span class="arithmatex">\(L\)</span>-光滑的。在区间 <span class="arithmatex">\((-R,R)\)</span> 上，<span class="arithmatex">\(R&gt;0\)</span> 为标量半径，可以取 <span class="arithmatex">\(L=12R^2\)</span>。</p>
+<p>也不要把 <span class="arithmatex">\(C^2\)</span> 当成 <span class="arithmatex">\(L\)</span>-光滑定义本身的必要条件。对话中的反例是一维函数</p>
+<div class="arithmatex">\[
+f(x)=\frac12x|x|,
+\qquad f'(x)=|x|.
+\]</div>
+<p>因为</p>
+<div class="arithmatex">\[
+\bigl||x|-|y|\bigr|\le|x-y|,
+\]</div>
+<p>它是 <span class="arithmatex">\(1\)</span>-光滑的，但 <span class="arithmatex">\(f''(0)\)</span> 不存在。</p>
+<p><strong>基本定义是梯度的利普希茨不等式；海森矩阵界是在具备相应可微条件时的一种等价判断方法。</strong></p>
+<h2 id="12-222">12. §2.2.2 摘要：变量是一张矩阵，梯度也与它同形状<a class="headerlink" href="#12-222" title="Permanent link">&para;</a></h2>
+<h3 id="121">12.1 现实动机与定义<a class="headerlink" href="#121" title="Permanent link">&para;</a></h3>
+<p>在低秩矩阵恢复中，决策可能是一整张评分表或参数矩阵，而不是单个向量。每个矩阵元素都是一个变量，仍然需要描述“小改动带来多少损失变化”。</p>
+<p>对 <span class="arithmatex">\(f:\mathbb R^{m\times n}\to\mathbb R\)</span>，如果存在同形状矩阵 <span class="arithmatex">\(G=\nabla f(X)\)</span>，使</p>
+<div class="arithmatex">\[
+f(X+V)=f(X)+\langle G,V\rangle_F+o(\|V\|_F),
+\]</div>
+<p>则函数在 <span class="arithmatex">\(X\)</span> 处 Fréchet 可微。矩阵梯度元素就是相应元素的偏导数。</p>
+<p>这与向量情况完全对应：把 <span class="arithmatex">\(\nabla f(x)^Tp\)</span> 换成矩阵内积 <span class="arithmatex">\(\langle G,V\rangle_F\)</span>。</p>
+<p>教材还介绍 Gâteaux 可微：对每个固定方向 <span class="arithmatex">\(V\)</span>，有同一个矩阵 <span class="arithmatex">\(G\)</span> 满足</p>
+<div class="arithmatex">\[
+\lim_{t\to0}\frac{f(X+tV)-f(X)}{t}
+=\langle G,V\rangle_F.
+\]</div>
+<p>Fréchet 可微保证处理所有小扰动的线性近似；Gâteaux 可微考察每个固定方向上的变化。前者推出后者，反过来一般不成立。仅有各方向导数存在，也不自动意味着它们能由同一个 <span class="arithmatex">\(G\)</span> 表示。</p>
+<h3 id="122">12.2 最简单的计算：展开后认出内积<a class="headerlink" href="#122" title="Permanent link">&para;</a></h3>
+<p>取 <span class="arithmatex">\(f(X)=\tfrac12\|X\|_F^2\)</span>，则</p>
+<div class="arithmatex">\[
+\begin{aligned}
+f(X+tV)-f(X)
+&amp;=\frac12\|X+tV\|_F^2-\frac12\|X\|_F^2\\
+&amp;=t\langle X,V\rangle_F+\frac{t^2}{2}\|V\|_F^2.
+\end{aligned}
+\]</div>
+<p>一次项的系数为 <span class="arithmatex">\(\langle X,V\rangle_F\)</span>，所以 <span class="arithmatex">\(\nabla f(X)=X\)</span>。例如在 <span class="arithmatex">\(X=\begin{bmatrix}1&amp;2\\0&amp;-1\end{bmatrix}\)</span> 处，梯度也是这一 <span class="arithmatex">\(2\times2\)</span> 矩阵。</p>
+<h3 id="123-21">12.3 教材例 2.1 的常用结果<a class="headerlink" href="#123-21" title="Permanent link">&para;</a></h3>
+<p>下面每一行的尺寸约定独立使用。</p>
+<table>
+<thead>
+<tr>
+<th>函数与变量尺寸</th>
+<th>梯度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(f(X)=\operatorname{Tr}(AX^TB)\)</span>，<span class="arithmatex">\(A\in\mathbb R^{r\times n}\)</span>，<span class="arithmatex">\(B\in\mathbb R^{m\times r}\)</span>，<span class="arithmatex">\(X\in\mathbb R^{m\times n}\)</span></td>
+<td><span class="arithmatex">\(\nabla_X f=BA\in\mathbb R^{m\times n}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(f(X,Y)=\tfrac12\|XY-A\|_F^2\)</span>，<span class="arithmatex">\(X\in\mathbb R^{m\times r}\)</span>，<span class="arithmatex">\(Y\in\mathbb R^{r\times n}\)</span>，<span class="arithmatex">\(A\in\mathbb R^{m\times n}\)</span></td>
+<td><span class="arithmatex">\(\nabla_X f=(XY-A)Y^T\)</span>；<span class="arithmatex">\(\nabla_Y f=X^T(XY-A)\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(f(X)=\ln\det X\)</span>，<span class="arithmatex">\(X\)</span> 为 <span class="arithmatex">\(n\times n\)</span> 实对称正定矩阵</td>
+<td><span class="arithmatex">\(\nabla_X f=(X^{-1})^T=X^{-1}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>例如第二行对 <span class="arithmatex">\(X\)</span> 的梯度尺寸为 <span class="arithmatex">\((m\times n)(n\times r)=m\times r\)</span>，与 <span class="arithmatex">\(X\)</span> 一致；对 <span class="arithmatex">\(Y\)</span> 则为 <span class="arithmatex">\((r\times m)(m\times n)=r\times n\)</span>。</p>
+<p>矩阵求导先检查尺寸，再检查展开过程。尺寸一致只是必要检查，不能单独证明公式正确。</p>
+<h2 id="automatic-differentiation">13. §2.2.3 自动微分：沿计算图使用链式法则<a class="headerlink" href="#automatic-differentiation" title="Permanent link">&para;</a></h2>
+<h3 id="131">13.1 为什么需要自动微分？<a class="headerlink" href="#131" title="Permanent link">&para;</a></h3>
+<p>当成本函数由成千上万次加法、乘法和简单函数运算组成时，手工展开整个梯度很容易出错。自动微分把计算过程拆成简单步骤，利用每一步已知的导数，通过链式法则组合起来。</p>
+<p>它与有限差分不同：有限差分用相邻点的函数值近似导数，自动微分传播局部导数；它也不要求先生成整个函数的符号导数表达式。实际计算仍有浮点误差。</p>
+<h3 id="132">13.2 教材例子：一条输入可能通过多条路径影响结果<a class="headerlink" href="#132" title="Permanent link">&para;</a></h3>
+<p>考虑 <span class="arithmatex">\(f(x_1,x_2)=x_1x_2+\sin x_1\)</span>。引入标量中间变量 <span class="arithmatex">\(w_1,\ldots,w_5\)</span>：</p>
+<table>
+<thead>
+<tr>
+<th>节点</th>
+<th>计算规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(w_1,w_2\)</span></td>
+<td><span class="arithmatex">\(w_1=x_1\)</span>，<span class="arithmatex">\(w_2=x_2\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(w_3\)</span></td>
+<td><span class="arithmatex">\(w_3=w_1w_2\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(w_4\)</span></td>
+<td><span class="arithmatex">\(w_4=\sin w_1\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(w_5\)</span></td>
+<td><span class="arithmatex">\(w_5=w_3+w_4=f\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>前向先算节点值。反向从输出对自身的导数 <span class="arithmatex">\(1\)</span> 出发，沿依赖关系把导数传回去。由于 <span class="arithmatex">\(x_1\)</span> 通过乘法和正弦两条路径影响输出，贡献必须相加：</p>
+<div class="arithmatex">\[
+\frac{\partial f}{\partial x_1}
+=\frac{\partial f}{\partial w_3}\frac{\partial w_3}{\partial x_1}
++\frac{\partial f}{\partial w_4}\frac{\partial w_4}{\partial x_1}
+=x_2+\cos x_1,
+\]</div>
+<div class="arithmatex">\[
+\frac{\partial f}{\partial x_2}=x_1.
+\]</div>
+<p>在 <span class="arithmatex">\((x_1,x_2)=(0,2)\)</span> 处，梯度为 <span class="arithmatex">\((3,0)^T\)</span>。</p>
+<h3 id="133">13.3 前向模式与反向模式<a class="headerlink" href="#133" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>基本思路</th>
+<th>常见适用情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前向模式</td>
+<td>按计算顺序传播变量值和方向导数</td>
+<td>输入方向少，或只需要某个方向的导数</td>
+</tr>
+<tr>
+<td>反向模式</td>
+<td>先前向求值，再从输出反向累积导数</td>
+<td>输入很多、输出是一个标量损失，需要完整梯度</td>
+</tr>
+</tbody>
+</table>
+<p>教材所强调的反向模式优势，针对的是高维输入、标量输出的梯度计算。神经网络的反向传播使用这一思想。计算复杂度和内存开销还与具体计算图有关，不能理解为反向模式对所有任务都更便宜。</p>
+<h3 id="134">13.4 现实动机：复杂成本不必先展开，才能求导<a class="headerlink" href="#134" title="Permanent link">&para;</a></h3>
+<p>生产系统的成本常由多道计算组成：先计算加工量，再计算负荷，最后计算负荷惩罚。改变一个决策，可能通过几条路径影响总成本。自动微分的任务是把这些影响算全。</p>
+<p>下面使用粘贴材料中的教学函数。它只用来练习计算图，不代表经过标定的实际成本模型。</p>
+<p>本段重新使用标量输入 <span class="arithmatex">\(x,y\in\mathbb R\)</span>，与前文的向量变量区分。为避免与光滑常数 <span class="arithmatex">\(L\)</span> 混淆，将损失记为 <span class="arithmatex">\(\ell\)</span>。</p>
+<table>
+<thead>
+<tr>
+<th>本段符号</th>
+<th>维度或类型</th>
+<th>含义与作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(x,y\)</span></td>
+<td>标量</td>
+<td>两个相互独立的输入</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p,q\)</span></td>
+<td>标量</td>
+<td>乘法与加法的中间结果</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\ell\)</span></td>
+<td>标量</td>
+<td>最终损失；不是光滑常数 <span class="arithmatex">\(L\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\dot u\)</span></td>
+<td>与节点 <span class="arithmatex">\(u\)</span> 同形状</td>
+<td>选定输入扰动方向后，节点的方向导数；点号在这里不是时间导数</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\bar u\)</span></td>
+<td>与节点 <span class="arithmatex">\(u\)</span> 同形状</td>
+<td>反向累积的损失敏感度；标量节点上为 <span class="arithmatex">\(\partial\ell/\partial u\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>计算过程拆成：</p>
+<div class="arithmatex">\[
+p=xy,\qquad q=p+x,\qquad \ell=q^2=(xy+x)^2.
+\]</div>
+<pre class="mermaid"><code>flowchart LR
+    x[输入 x] --&gt; p[乘法 p = x*y]
+    y[输入 y] --&gt; p
+    p --&gt; q[加法 q = p+x]
+    x --&gt; q
+    q --&gt; loss[平方 loss = q*q]</code></pre>
+<p>在 <span class="arithmatex">\(x=2,y=3\)</span> 处，先得到 <span class="arithmatex">\(p=6,q=8,\ell=64\)</span>。这一步是<strong>前向求值</strong>：计算函数值，尚未传播导数。</p>
+<h3 id="135">13.5 前向模式：先选一个输入方向，再沿计算顺序求导<a class="headerlink" href="#135" title="Permanent link">&para;</a></h3>
+<p>先求对 <span class="arithmatex">\(x\)</span> 的偏导，即只让 <span class="arithmatex">\(x\)</span> 变化、保持 <span class="arithmatex">\(y\)</span> 不变。因此设 <span class="arithmatex">\(\dot x=1,\dot y=0\)</span>。</p>
+<table>
+<thead>
+<tr>
+<th>节点</th>
+<th style="text-align: right;">节点值</th>
+<th>前向导数规则</th>
+<th style="text-align: right;">本次导数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(x\)</span></td>
+<td style="text-align: right;"><span class="arithmatex">\(2\)</span></td>
+<td>初始化 <span class="arithmatex">\(\dot x=1\)</span></td>
+<td style="text-align: right;"><span class="arithmatex">\(1\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(y\)</span></td>
+<td style="text-align: right;"><span class="arithmatex">\(3\)</span></td>
+<td>初始化 <span class="arithmatex">\(\dot y=0\)</span></td>
+<td style="text-align: right;"><span class="arithmatex">\(0\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p=xy\)</span></td>
+<td style="text-align: right;"><span class="arithmatex">\(6\)</span></td>
+<td><span class="arithmatex">\(\dot p=y\dot x+x\dot y\)</span></td>
+<td style="text-align: right;"><span class="arithmatex">\(3\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(q=p+x\)</span></td>
+<td style="text-align: right;"><span class="arithmatex">\(8\)</span></td>
+<td><span class="arithmatex">\(\dot q=\dot p+\dot x\)</span></td>
+<td style="text-align: right;"><span class="arithmatex">\(4\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\ell=q^2\)</span></td>
+<td style="text-align: right;"><span class="arithmatex">\(64\)</span></td>
+<td><span class="arithmatex">\(\dot\ell=2q\dot q\)</span></td>
+<td style="text-align: right;"><span class="arithmatex">\(64\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>所以 <span class="arithmatex">\(\partial\ell/\partial x=64\)</span>。要计算对 <span class="arithmatex">\(y\)</span> 的偏导，改用 <span class="arithmatex">\(\dot x=0,\dot y=1\)</span>，依次得到 <span class="arithmatex">\(\dot p=2,\dot q=2,\dot\ell=32\)</span>。</p>
+<p>这里的直觉是：把一个小扰动放到输入端，观察它沿计算过程怎样传到输出。<strong>前向模式 AD 比普通前向求值多传播了一份导数。</strong></p>
+<h3 id="136">13.6 反向模式：从损失出发，累计每条路径的贡献<a class="headerlink" href="#136" title="Permanent link">&para;</a></h3>
+<p>先前向求值，保存反向计算所需的中间量。再把所有待累积的敏感度初始化为零，从 <span class="arithmatex">\(\bar\ell=\partial\ell/\partial\ell=1\)</span> 开始反传。</p>
+<table>
+<thead>
+<tr>
+<th>反向经过的节点</th>
+<th>局部导数</th>
+<th>向前面节点传递的贡献</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\ell=q^2\)</span></td>
+<td><span class="arithmatex">\(2q=16\)</span></td>
+<td><span class="arithmatex">\(\bar q=1\times16=16\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(q=p+x\)</span></td>
+<td>对两个输入的局部导数均为 <span class="arithmatex">\(1\)</span></td>
+<td><span class="arithmatex">\(\bar p=16\)</span>；先给 <span class="arithmatex">\(\bar x\)</span> 加上 <span class="arithmatex">\(16\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p=xy\)</span></td>
+<td>对 <span class="arithmatex">\(x\)</span> 为 <span class="arithmatex">\(y=3\)</span>，对 <span class="arithmatex">\(y\)</span> 为 <span class="arithmatex">\(x=2\)</span></td>
+<td>再给 <span class="arithmatex">\(\bar x\)</span> 加上 <span class="arithmatex">\(16\times3=48\)</span>；给 <span class="arithmatex">\(\bar y\)</span> 加上 <span class="arithmatex">\(16\times2=32\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>最终：</p>
+<div class="arithmatex">\[
+\nabla_{(x,y)}\ell=
+\begin{bmatrix}64\\32\end{bmatrix},
+\qquad
+\bar x=16+48=64.
+\]</div>
+<p>为什么 <span class="arithmatex">\(x\)</span> 的梯度必须相加？因为它一条路径经过乘法，另一条路径直接进入加法。漏掉任何一条，都会漏算它对最终损失的影响。</p>
+<p>一般地，标量节点 <span class="arithmatex">\(z=g(u,v)\)</span> 收到 <span class="arithmatex">\(\bar z\)</span> 后，执行：</p>
+<div class="arithmatex">\[
+\bar u\mathrel{+}=\bar z\frac{\partial z}{\partial u},
+\qquad
+\bar v\mathrel{+}=\bar z\frac{\partial z}{\partial v}.
+\]</div>
+<p>这里 <span class="arithmatex">\(u,v,z\)</span> 是标量节点，<span class="arithmatex">\(\mathrel{+}=\)</span> 表示“加上这条路径的贡献”。局部导数把该节点的其他输入视为固定；到整个计算图上，则必须累计所有依赖路径。</p>
+<table>
+<thead>
+<tr>
+<th>基本运算</th>
+<th>反向规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(z=u+v\)</span></td>
+<td><span class="arithmatex">\(\bar u\mathrel{+}=\bar z\)</span>，<span class="arithmatex">\(\bar v\mathrel{+}=\bar z\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(z=uv\)</span></td>
+<td><span class="arithmatex">\(\bar u\mathrel{+}=\bar zv\)</span>，<span class="arithmatex">\(\bar v\mathrel{+}=\bar zu\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(z=u^2\)</span></td>
+<td><span class="arithmatex">\(\bar u\mathrel{+}=2u\bar z\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(z=\sin u\)</span></td>
+<td><span class="arithmatex">\(\bar u\mathrel{+}=\bar z\cos u\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>用展开后的解析式核对：</p>
+<div class="arithmatex">\[
+\frac{\partial\ell}{\partial x}=2(xy+x)(y+1)=64,
+\qquad
+\frac{\partial\ell}{\partial y}=2(xy+x)x=32.
+\]</div>
+<p>两种模式都在实现链式法则，因此得到同一个梯度。</p>
+<h3 id="137">13.7 与雅可比矩阵的联系：为什么反向有转置？<a class="headerlink" href="#137" title="Permanent link">&para;</a></h3>
+<p>设输入 <span class="arithmatex">\(\mathbf x\in\mathbb R^n\)</span>，输出 <span class="arithmatex">\(\mathbf y=F(\mathbf x)\in\mathbb R^m\)</span>，雅可比矩阵 <span class="arithmatex">\(J=J_F(\mathbf x)\in\mathbb R^{m\times n}\)</span>。输入扰动方向 <span class="arithmatex">\(\mathbf v\in\mathbb R^n\)</span>，输出端的梯度权重 <span class="arithmatex">\(\mathbf w\in\mathbb R^m\)</span>；最终损失 <span class="arithmatex">\(\ell=\phi(\mathbf y)\)</span> 是标量。</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>计算结果及维度</th>
+<th>回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前向模式</td>
+<td><span class="arithmatex">\(J\mathbf v\in\mathbb R^m\)</span>，称 JVP</td>
+<td>输入沿这个方向变化，各输出怎样变化？</td>
+</tr>
+<tr>
+<td>反向模式</td>
+<td><span class="arithmatex">\(J^T\mathbf w\in\mathbb R^n\)</span>，称 VJP 的列向量形式</td>
+<td>输出按这些权重影响损失，各输入对损失的贡献是多少？</td>
+</tr>
+</tbody>
+</table>
+<p>由于一阶微分满足：</p>
+<div class="arithmatex">\[
+d\ell=(\nabla_{\mathbf y}\ell)^T d\mathbf y
+      =(\nabla_{\mathbf y}\ell)^T J\,d\mathbf x
+      =(J^T\nabla_{\mathbf y}\ell)^T d\mathbf x,
+\]</div>
+<p>与 <span class="arithmatex">\(d\ell=(\nabla_{\mathbf x}\ell)^Td\mathbf x\)</span> 比较，得到：</p>
+<div class="arithmatex">\[
+\boxed{\nabla_{\mathbf x}\ell=J^T\nabla_{\mathbf y}\ell.}
+\]</div>
+<p>转置让输出端的 <span class="arithmatex">\(m\)</span> 维敏感度变成输入端的 <span class="arithmatex">\(n\)</span> 维敏感度，尺寸为 <span class="arithmatex">\((n\times m)(m\times1)=n\times1\)</span>。</p>
+<p>自动微分可逐节点计算这些乘积，不必先构造完整的 <span class="arithmatex">\(J\)</span>。对大量输入、一个标量输出，一次反向遍历能求出全部输入梯度；前向模式若逐坐标求完整梯度，通常需要多次方向传播。“一次遍历”仍包含整张相关计算图上的运算，且反向模式通常需要保存中间量或重新计算它们。</p>
+<h3 id="138-ad">13.8 神经网络：反向传播是反向模式 AD 的具体应用<a class="headerlink" href="#138-ad" title="Permanent link">&para;</a></h3>
+<p>前面的“每条边乘局部导数，汇合处相加”对网络同样适用。先看一个神经元：输入 <span class="arithmatex">\(\mathbf x\in\mathbb R^n\)</span>，权重 <span class="arithmatex">\(\mathbf w\in\mathbb R^n\)</span>，偏置 <span class="arithmatex">\(c\in\mathbb R\)</span>；激活前值 <span class="arithmatex">\(z\)</span>、预测 <span class="arithmatex">\(a\)</span>、目标 <span class="arithmatex">\(t\)</span> 和损失 <span class="arithmatex">\(\ell\)</span> 均为标量，<span class="arithmatex">\(\sigma\)</span> 为激活函数。</p>
+<div class="arithmatex">\[
+z=\mathbf w^T\mathbf x+c,\qquad
+a=\sigma(z),\qquad
+\ell=\frac12(a-t)^2.
+\]</div>
+<p>把激活前值的敏感度记为 <span class="arithmatex">\(\delta=\partial\ell/\partial z\)</span>。若相关位置可微，则链式法则给出：</p>
+<div class="arithmatex">\[
+\delta=(a-t)\sigma'(z),\qquad
+\nabla_{\mathbf w}\ell=\delta\mathbf x,\qquad
+\frac{\partial\ell}{\partial c}=\delta.
+\]</div>
+<p>权重梯度等于“当前神经元的敏感度乘对应输入”。<span class="arithmatex">\(\delta\)</span> 还包含激活函数的导数，因此不总是简单的预测误差。</p>
+<p>对于第 <span class="arithmatex">\(k\)</span> 层，设上一层宽度为 <span class="arithmatex">\(d_{k-1}\)</span>，本层宽度为 <span class="arithmatex">\(d_k\)</span>。上一层输出 <span class="arithmatex">\(\mathbf a^{(k-1)}\in\mathbb R^{d_{k-1}}\)</span>，权重 <span class="arithmatex">\(W^{(k)}\in\mathbb R^{d_k\times d_{k-1}}\)</span>，偏置 <span class="arithmatex">\(\mathbf b^{(k)}\in\mathbb R^{d_k}\)</span>，激活前后值 <span class="arithmatex">\(\mathbf z^{(k)},\mathbf a^{(k)}\in\mathbb R^{d_k}\)</span>。激活函数按分量作用：</p>
+<div class="arithmatex">\[
+\mathbf z^{(k)}=W^{(k)}\mathbf a^{(k-1)}+\mathbf b^{(k)},
+\qquad
+\mathbf a^{(k)}=\sigma(\mathbf z^{(k)}).
+\]</div>
+<p>定义 <span class="arithmatex">\(\boldsymbol\delta^{(k)}=\nabla_{\mathbf z^{(k)}}\ell\in\mathbb R^{d_k}\)</span>；<span class="arithmatex">\(\odot\)</span> 表示同形状向量逐元素相乘。隐藏层递推与参数梯度为：</p>
+<div class="arithmatex">\[
+\boldsymbol\delta^{(k)}=
+\left((W^{(k+1)})^T\boldsymbol\delta^{(k+1)}\right)
+\odot\sigma'(\mathbf z^{(k)}),
+\]</div>
+<div class="arithmatex">\[
+\nabla_{W^{(k)}}\ell=
+\boldsymbol\delta^{(k)}(\mathbf a^{(k-1)})^T,
+\qquad
+\nabla_{\mathbf b^{(k)}}\ell=\boldsymbol\delta^{(k)}.
+\]</div>
+<p>第一个参数梯度是外积，尺寸 <span class="arithmatex">\(d_k\times d_{k-1}\)</span>，恰好与权重矩阵相同。</p>
+<p><strong>粘贴材料中的两层数值例子。</strong> 输入 <span class="arithmatex">\(\mathbf x=(1,2)^T\in\mathbb R^2\)</span>，隐藏层有两个单元，输出为标量：</p>
+<div class="arithmatex">\[
+W^{(1)}=\begin{bmatrix}1&amp;1\\2&amp;-1\end{bmatrix},\qquad
+\mathbf b^{(1)}=\begin{bmatrix}0\\1\end{bmatrix},\qquad
+W^{(2)}=\begin{bmatrix}2&amp;-1\end{bmatrix},\qquad b^{(2)}=0.
+\]</div>
+<p>隐藏层用 <span class="arithmatex">\(\operatorname{ReLU}(s)=\max(0,s)\)</span>，输出层用恒等激活。目标 <span class="arithmatex">\(t=3\)</span>，损失为 <span class="arithmatex">\(\ell=\tfrac12(\hat y-t)^2\)</span>，其中 <span class="arithmatex">\(\hat y\in\mathbb R\)</span> 为预测。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>隐藏层前向</td>
+<td><span class="arithmatex">\(\mathbf z^{(1)}=(3,1)^T\)</span>；两个分量都为正，<span class="arithmatex">\(\mathbf a^{(1)}=(3,1)^T\)</span></td>
+</tr>
+<tr>
+<td>输出与损失</td>
+<td><span class="arithmatex">\(\hat y=2\times3-1\times1=5\)</span>，<span class="arithmatex">\(\ell=2\)</span></td>
+</tr>
+<tr>
+<td>输出层敏感度</td>
+<td><span class="arithmatex">\(\delta^{(2)}=\hat y-t=2\)</span></td>
+</tr>
+<tr>
+<td>输出层参数梯度</td>
+<td><span class="arithmatex">\(\nabla_{W^{(2)}}\ell=[6,2]\)</span>，<span class="arithmatex">\(\nabla_{b^{(2)}}\ell=2\)</span></td>
+</tr>
+<tr>
+<td>隐藏层敏感度</td>
+<td><span class="arithmatex">\(\boldsymbol\delta^{(1)}=(4,-2)^T\)</span>；两个 ReLU 的局部导数均为 <span class="arithmatex">\(1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>因此：</p>
+<div class="arithmatex">\[
+\nabla_{W^{(1)}}\ell=
+\begin{bmatrix}4\\-2\end{bmatrix}
+\begin{bmatrix}1&amp;2\end{bmatrix}
+=\begin{bmatrix}4&amp;8\\-2&amp;-4\end{bmatrix},
+\qquad
+\nabla_{\mathbf b^{(1)}}\ell=\begin{bmatrix}4\\-2\end{bmatrix}.
+\]</div>
+<p>一个容易看错的地方：输出层第二个权重是 <span class="arithmatex">\(-1\)</span>，但它的梯度是 <span class="arithmatex">\(+2\)</span>，因为对这个权重的局部导数是对应输入 <span class="arithmatex">\(a_2^{(1)}=1\)</span>。传播给隐藏层时才会乘上权重 <span class="arithmatex">\(-1\)</span>。</p>
+<p>ReLU 在零处不可微；本例两个激活前值都大于零，不涉及零点的导数约定。</p>
+<h3 id="139-backward">13.9 <code>backward()</code> 与参数更新各做什么？<a class="headerlink" href="#139-backward" title="Permanent link">&para;</a></h3>
+<p>粘贴材料中的 PyTorch 示例按可读格式整理如下。这里用 <code>loss</code> 对应 <span class="arithmatex">\(\ell\)</span>；这是求导示例，不是已完成的训练实验。</p>
+<div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-0-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-0-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-0-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-0-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-0-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-0-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-0-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-0-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-0-10">10</a></span>
+<span class="normal"><a href="#__codelineno-0-11">11</a></span>
+<span class="normal"><a href="#__codelineno-0-12">12</a></span>
+<span class="normal"><a href="#__codelineno-0-13">13</a></span>
+<span class="normal"><a href="#__codelineno-0-14">14</a></span>
+<span class="normal"><a href="#__codelineno-0-15">15</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3"></a><span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4"></a><span class="n">y</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5"></a><span class="n">p</span> <span class="o">=</span> <span class="n">x</span> <span class="o">*</span> <span class="n">y</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6"></a><span class="n">q</span> <span class="o">=</span> <span class="n">p</span> <span class="o">+</span> <span class="n">x</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="n">loss</span> <span class="o">=</span> <span class="n">q</span> <span class="o">**</span> <span class="mi">2</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8"></a>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="n">p</span><span class="o">.</span><span class="n">retain_grad</span><span class="p">()</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="n">q</span><span class="o">.</span><span class="n">retain_grad</span><span class="p">()</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12"></a>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>  <span class="c1"># 64.0</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span> <span class="n">q</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>  <span class="c1"># 16.0, 16.0</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span> <span class="n">y</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>  <span class="c1"># 64.0, 32.0</span>
+</span></code></pre></div></td></tr></table></div>
+<p>在这个例子中，<code>backward()</code> 从标量损失的初始敏感度 <span class="arithmatex">\(1\)</span> 出发，沿计算图反向累积梯度。<code>x</code> 和 <code>y</code> 是需要梯度的叶子张量；中间结果 <code>p</code>、<code>q</code> 的 <code>.grad</code> 通常不会默认保留，调用 <code>retain_grad()</code> 后才能在这里读取。</p>
+<p>注意两种累加：一次反向传播内部，要把同一变量的不同路径贡献相加；不同次反向传播之间，PyTorch 的 <code>.grad</code> 也默认累加。训练时通常在新一次反向传播前用 <code>optimizer.zero_grad()</code> 清理上一轮梯度。</p>
+<p><strong>反向传播负责算梯度，优化器负责更新参数。</strong> 例如参数向量 <span class="arithmatex">\(\theta\in\mathbb R^r\)</span> 的梯度下降更新为：</p>
+<div class="arithmatex">\[
+\theta_{\mathrm{new}}=\theta_{\mathrm{old}}-\eta\nabla_\theta\ell,
+\qquad \eta&gt;0.
+\]</div>
+<p>其中 <span class="arithmatex">\(r\)</span> 是参数总数，<span class="arithmatex">\(\eta\)</span> 是更新步长。调用 <code>backward()</code> 本身不执行这条更新。</p>
+<h3 id="1310">13.10 本次材料中的疑惑与澄清<a class="headerlink" href="#1310" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>澄清</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>计算机为什么能自动求导？</td>
+<td>基本运算的导数已知；计算图记录依赖；链式法则把局部导数组合起来</td>
+</tr>
+<tr>
+<td>前向传播就是前向模式 AD 吗？</td>
+<td>普通前向传播算值；前向模式还同步传播选定输入方向的导数</td>
+</tr>
+<tr>
+<td>为什么反向传播从 <span class="arithmatex">\(1\)</span> 开始？</td>
+<td>对标量损失，<span class="arithmatex">\(\partial\ell/\partial\ell=1\)</span></td>
+</tr>
+<tr>
+<td>为什么要用累加，不能覆盖？</td>
+<td>一个变量可能通过多条路径影响损失，每条路径都要计入</td>
+</tr>
+<tr>
+<td>为什么出现 <span class="arithmatex">\(J^T\)</span>？</td>
+<td>向量链式法则将输出敏感度传回输入，得到 <span class="arithmatex">\(\nabla_{\mathbf x}\ell=J^T\nabla_{\mathbf y}\ell\)</span></td>
+</tr>
+<tr>
+<td>反向模式是不是总比前向快？</td>
+<td>取决于所求结果与输入输出维度；大量参数到一个损失的完整梯度尤其适合反向模式</td>
+</tr>
+<tr>
+<td>神经网络反向传播是另一套求导规则吗？</td>
+<td>它是反向模式自动微分在网络计算图中的应用</td>
+</tr>
+<tr>
+<td>求出梯度，参数就改变了吗？</td>
+<td>还需要优化器更新；求导和更新是两步</td>
+</tr>
+</tbody>
+</table>
+<h2 id="14">14. 易错点速查<a class="headerlink" href="#14" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>容易混淆的说法</th>
+<th>应怎样理解？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>梯度大，所以 <span class="arithmatex">\(L\)</span> 一定大</td>
+<td>梯度大小与梯度变化速度是两回事</td>
+</tr>
+<tr>
+<td>当前海森矩阵范数不大，所以全局 <span class="arithmatex">\(L\)</span> 不大</td>
+<td>全局结论需要整个研究区域内的统一上界</td>
+</tr>
+<tr>
+<td>函数二阶连续可微，所以一定全局 <span class="arithmatex">\(L\)</span>-光滑</td>
+<td>还需要海森矩阵在研究区域内有统一有限界</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(L\)</span>-光滑必须处处存在二阶导数</td>
+<td>定义只要求梯度利普希茨连续，二阶导数可能在个别点不存在</td>
+</tr>
+<tr>
+<td>海森矩阵的谱范数就是最大特征值</td>
+<td>对实对称矩阵，应取特征值绝对值的最大值</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(L\)</span>-光滑意味着函数凸</td>
+<td>光滑性控制曲率大小，凸性还要求曲率非负，二者不同</td>
+</tr>
+<tr>
+<td>下降引理保证任意新点都下降</td>
+<td>它先给上界；选择合适新点后才能推出下降</td>
+</tr>
+<tr>
+<td>负梯度方向正确，任意步长都安全</td>
+<td>大步长可能越过低点并增加成本</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(1/L\)</span> 是真实函数的最佳步长</td>
+<td>它最小化该二次上界，真实函数的最佳步长可能不同</td>
+</tr>
+<tr>
+<td>梯度接近零，就接近全局最优</td>
+<td>在缺少其他条件时不成立；可能接近极大点或鞍点</td>
+</tr>
+<tr>
+<td>矩阵变量的梯度是一个标量或总是方阵</td>
+<td>标量值函数的矩阵梯度与自变量同形状</td>
+</tr>
+<tr>
+<td>自动微分用很小的步长近似导数</td>
+<td>那是有限差分；自动微分沿计算图应用链式法则</td>
+</tr>
+<tr>
+<td>前向求值就是前向模式 AD</td>
+<td>前者计算函数值，后者还同步传播导数</td>
+</tr>
+<tr>
+<td>反向传播只保留最后到达的一条梯度</td>
+<td>同一变量的所有路径贡献都要累加</td>
+</tr>
+<tr>
+<td><code>backward()</code> 自动完成梯度下降</td>
+<td>它计算梯度；优化器另行更新参数</td>
+</tr>
+<tr>
+<td>损失 <span class="arithmatex">\(\ell\)</span> 与光滑常数 <span class="arithmatex">\(L\)</span> 是同一个量</td>
+<td><span class="arithmatex">\(\ell\)</span> 是目标函数值，<span class="arithmatex">\(L\)</span> 是控制梯度变化的常数</td>
+</tr>
+</tbody>
+</table>
+<h2 id="15">15. 自测题<a class="headerlink" href="#15" title="Permanent link">&para;</a></h2>
+<p>先独立回答，再展开后面的提示。这里是本节概念自测，不替代周计划中的阶段验收，也不是教材习题解答。</p>
+<ol>
+<li>对 <span class="arithmatex">\(f(x_1,x_2)=x_1^2+2x_1x_2+3x_2^2-4x_1\)</span>，求梯度和海森矩阵。它们分别是什么尺寸？</li>
+<li>对 <span class="arithmatex">\(A=\operatorname{diag}(2,3)\)</span>，不用特征值，从单位向量的定义说明为什么 <span class="arithmatex">\(\|A\|_2=3\)</span>。</li>
+<li><span class="arithmatex">\(f(x)=-x^2\)</span> 是否全局 <span class="arithmatex">\(L\)</span>-光滑？最小常数是多少？它是否凸？</li>
+<li>写出下降引理，并解释为什么代入负梯度步后需要控制步长。<span class="arithmatex">\(\alpha=2/L\)</span> 能否保证严格下降？</li>
+<li>对贯穿例子 <span class="arithmatex">\(f(x)=x_1^2+2x_2^2\)</span>，从 <span class="arithmatex">\((1,1)^T\)</span> 出发用 <span class="arithmatex">\(\alpha=1/4\)</span> 更新，计算新点、新函数值和引理给出的上界。</li>
+<li>为什么 <span class="arithmatex">\(f(x)=x^4\)</span> 二阶连续可微，却不是实数轴上的全局 <span class="arithmatex">\(L\)</span>-光滑函数？限制到有界区间后会怎样？</li>
+<li>若 <span class="arithmatex">\(\|\nabla f(x)\|_2\)</span> 很小，教材推论 2.1 是否足以保证目标值接近全局最优？请说明不等号方向。</li>
+<li>对 <span class="arithmatex">\(f(X,Y)=\tfrac12\|XY-A\|_F^2\)</span>，写出两个梯度，并检查它们与对应变量的尺寸是否一致。</li>
+<li>对 <span class="arithmatex">\(f(x_1,x_2)=x_1x_2+\sin x_1\)</span>，为什么反向求 <span class="arithmatex">\(x_1\)</span> 的导数时要把两条路径的贡献相加？</li>
+<li>对 <span class="arithmatex">\(\ell=(xy+x)^2\)</span>，在 <span class="arithmatex">\(x=2,y=3\)</span> 处，用前向模式求 <span class="arithmatex">\(\partial\ell/\partial y\)</span>，应怎样初始化？</li>
+<li>同一个例子中，反向计算 <span class="arithmatex">\(\partial\ell/\partial x\)</span> 的两条路径各贡献多少？</li>
+<li>若 <span class="arithmatex">\(J\in\mathbb R^{m\times n}\)</span>，<span class="arithmatex">\(\mathbf v\in\mathbb R^n\)</span>，<span class="arithmatex">\(\mathbf w\in\mathbb R^m\)</span>，则 <span class="arithmatex">\(J\mathbf v\)</span> 与 <span class="arithmatex">\(J^T\mathbf w\)</span> 各是什么维度、对应什么模式？</li>
+<li>两层网络例子中，为什么输出权重 <span class="arithmatex">\(-1\)</span> 的梯度是 <span class="arithmatex">\(+2\)</span>，而隐藏层第二个敏感度是 <span class="arithmatex">\(-2\)</span>？</li>
+<li>调用 <code>loss.backward()</code> 后，参数是否已经按负梯度移动？</li>
+</ol>
+<details>
+<summary>自测答案与检查要点</summary>
+
+1. 梯度为 $\begin{bmatrix}2x_1+2x_2-4\\2x_1+6x_2\end{bmatrix}$，海森矩阵为 $\begin{bmatrix}2&2\\2&6\end{bmatrix}$；尺寸分别为 $2\times1$ 和 $2\times2$。
+2. 单位向量满足 $a^2+b^2=1$，变换后的长度平方 $4a^2+9b^2\le9$；方向 $(0,1)^T$ 取到等号。
+3. 是，最小常数为 $L=2$，因为 $|f'(x)-f'(y)|=2|x-y|$；它不是凸函数。
+4. 上界为 $f(y)\le f(x)+\nabla f(x)^T(y-x)+\tfrac L2\|y-x\|_2^2$。负梯度步的下降系数为 $\alpha(1-L\alpha/2)$，需为正；边界 $\alpha=2/L$ 只能保证不增。
+5. 新点为 $(1/2,0)^T$，新函数值为 $1/4$；引理给出的上界为 $1/2$。
+6. 二阶导数 $12x^2$ 在实数轴上无界；在 $(-R,R)$ 上可以用 $L=12R^2$ 统一控制。
+7. 不能。该式给出误差的下界；$f(x)=\cos x$ 在 $x=0$ 梯度为零，但并非全局最小点。
+8. 分别为 $(XY-A)Y^T\in\mathbb R^{m\times r}$ 和 $X^T(XY-A)\in\mathbb R^{r\times n}$。
+9. $x_1$ 同时影响乘积项和正弦项，总导数是两条路径贡献之和 $x_2+\cos x_1$，在 $(0,2)$ 处为 $3$。
+10. 初始化 $\dot x=0,\dot y=1$，依次得到 $\dot p=2,\dot q=2,\dot\ell=32$。
+11. 加法路径贡献 $16$，乘法路径贡献 $48$，合计 $64$。
+12. 分别是 $m$ 维的前向方向导数、$n$ 维的反向敏感度。
+13. 权重梯度乘对应输入：$2\times1=2$；向隐藏层反传则乘权重：$2\times(-1)=-2$。
+14. 没有。还需要优化器更新；下一轮求导前通常还需清理上一轮梯度。
+
+</details>
+
+<h2 id="16">16. 一句话总结<a class="headerlink" href="#16" title="Permanent link">&para;</a></h2>
+<p><strong>梯度与海森矩阵描述局部变化，<span class="arithmatex">\(L\)</span>-光滑性帮助控制下降步长；自动微分沿计算图使用链式法则计算这些变化率，其中反向模式尤其适合求标量损失对大量参数的梯度。</strong></p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; cjs
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../../../..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.top", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.path", "navigation.prune", "navigation.instant", "navigation.instant.progress", "toc.follow", "navigation.tracking", "content.code.copy", "content.code.select", "content.code.annotate", "content.action.edit", "content.action.view"], "search": "../../../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../../../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

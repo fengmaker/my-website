@@ -1,0 +1,4978 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="cjs 的运筹优化作品集与学习笔记，收录求解器实现、实验数据和建模方法。">
+      
+      
+        <meta name="author" content="cjs">
+      
+      
+        <link rel="canonical" href="https://fengmaker.github.io/my-website/%E8%BF%90%E7%AD%B9%E4%BC%98%E5%8C%96/%E8%B0%83%E5%BA%A6%E4%B8%8E%E7%94%9F%E4%BA%A7/FJSP/%E5%A4%A7%E7%BA%B2/">
+      
+      
+        <link rel="prev" href="../12_MILP%E4%B8%8ECP_SAT%E7%B2%BE%E7%A1%AE%E5%BB%BA%E6%A8%A1/">
+      
+      
+        <link rel="next" href="../%E4%BA%94%E5%91%A8%E5%AD%A6%E4%B9%A0%E8%AE%A1%E5%88%92/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+    
+    
+      
+        <title>后续章节大纲 - cjs · 运筹优化</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#fjsp" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../../.." title="cjs · 运筹优化" class="md-header__button md-logo" aria-label="cjs · 运筹优化" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            cjs · 运筹优化
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              后续章节大纲
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="deep-purple"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="deep-purple"  aria-label="跟随系统配色"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="跟随系统配色" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="分享" aria-label="分享" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fengmaker/my-website" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../.." class="md-tabs__link">
+          
+  
+  
+    
+  
+  作品集
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../../../index/or_index/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  运筹优化
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../index/algorithm_introduction/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  算法笔记
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  个人成长
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="cjs · 运筹优化" class="md-nav__button md-logo" aria-label="cjs · 运筹优化" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    cjs · 运筹优化
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fengmaker/my-website" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../.." class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    作品集
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运筹优化
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    运筹优化
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学习地图
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    学习地图
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../index/or_index/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运筹优化知识库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%AD%A6%E4%B9%A0%E5%9C%B0%E5%9B%BE/%E7%B3%BB%E7%BB%9F%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统学习路线
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%AD%A6%E4%B9%A0%E5%9C%B0%E5%9B%BE/%E9%97%AE%E9%A2%98%E7%AE%97%E6%B3%95%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    问题—算法索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA%E4%B8%8E%E5%BB%BA%E6%A8%A1/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 · 基础理论与建模
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    01 · 基础理论与建模
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%8E%E5%AF%B9%E5%81%B6/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数学优化基础
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%93%E9%A2%98/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E5%9F%BA%E7%A1%80%E7%AC%94%E8%AE%B0/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性规划推导演练
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA%E4%B8%8E%E5%BB%BA%E6%A8%A1/%E8%BF%9E%E7%BB%AD%E4%BC%98%E5%8C%96%E8%AF%BE%E7%A8%8B/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    连续优化课程
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E7%A6%BB%E6%95%A3%E4%BC%98%E5%8C%96/Ch_01/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    图论与离散数学
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/0-1%E5%8F%98%E9%87%8F%E5%BB%BA%E6%A8%A1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数学建模技巧
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E8%BF%90%E7%AD%B9%E5%AD%A6%E5%9F%BA%E7%A1%80/Chapter3/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    经典运筹学
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 · 求解算法体系
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    02 · 求解算法体系
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E7%B2%BE%E7%A1%AE%E7%AE%97%E6%B3%95/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    精确算法
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E5%90%AF%E5%8F%91%E5%BC%8F%E4%B8%8E%E5%85%83%E5%90%AF%E5%8F%91%E5%BC%8F/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    启发式与元启发式
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E7%BA%A6%E6%9D%9F%E8%A7%84%E5%88%92/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    约束规划与 CP-SAT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7/SAA/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    随机优化方法
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../%E7%BB%8F%E5%85%B8%E4%BC%98%E5%8C%96%E9%97%AE%E9%A2%98/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 · 经典优化问题
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    03 · 经典优化问题
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E8%B7%AF%E5%BE%84%E8%A7%84%E5%88%92/%E9%97%AE%E9%A2%98%E8%B0%B1%E7%B3%BB/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    路径与物流优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_3" id="__nav_2_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    调度与生产优化
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    调度与生产优化
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../JSP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    作业车间与柔性作业车间（JSP / FJSP）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../JSSP/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JSSP 学习笔记
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_3_3" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FJSP 学习笔记
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_4_3_3" id="__nav_2_4_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_4_3_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    FJSP 学习笔记
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_FJSP%E7%9A%84%E9%97%AE%E9%A2%98%E5%AE%9A%E4%B9%89%E4%B8%8E%E6%89%8B%E7%AE%97%E6%8E%92%E7%A8%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1 · FJSP 的问题定义与手算排程
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_%E6%95%B0%E6%8D%AE%E8%A7%A3%E6%9E%90_%E5%AE%9E%E4%BE%8B%E7%BB%93%E6%9E%84%E4%B8%8E%E7%8B%AC%E7%AB%8B%E6%A0%A1%E9%AA%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2 · 数据解析、实例结构与独立校验
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_OS_MS%E8%A1%A8%E7%A4%BA%E4%B8%8E%E7%BC%96%E7%A0%81%E7%BA%A6%E6%9D%9F/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3 · OS/MS 表示与编码约束
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04_%E5%B0%BE%E9%83%A8%E8%BF%BD%E5%8A%A0%E8%A7%A3%E7%A0%81%E5%99%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4 · 尾部追加解码器
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_%E7%A9%BA%E9%9A%99%E6%8F%92%E5%85%A5%E8%A7%A3%E7%A0%81%E5%99%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5 · 空隙插入解码器
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06_%E5%B0%B1%E7%BB%AA%E5%B7%A5%E5%BA%8F%E4%B8%8E%E8%B4%AA%E5%BF%83%E6%9E%84%E9%80%A0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6 · 就绪工序与贪心构造
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E6%8E%92%E7%A8%8B%E5%9B%BE_%E6%9C%80%E9%95%BF%E8%B7%AF%E4%B8%8E%E5%85%B3%E9%94%AE%E8%B7%AF%E5%BE%84/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 · 排程图、最长路与关键路径
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08_%E5%B1%80%E9%83%A8%E6%90%9C%E7%B4%A2_%E6%9C%BA%E5%99%A8%E4%B8%8E%E9%A1%BA%E5%BA%8F%E9%82%BB%E5%9F%9F/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8 · 局部搜索：机器与顺序邻域
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09_%E6%A8%A1%E6%8B%9F%E9%80%80%E7%81%AB_SA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9 · 模拟退火（SA）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10_%E7%A6%81%E5%BF%8C%E6%90%9C%E7%B4%A2_TS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 · 禁忌搜索（TS）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11_%E5%85%A8%E5%B1%80%E4%B8%8B%E7%95%8C%E4%B8%8E%E5%9B%BA%E5%AE%9A%E5%88%86%E9%85%8D%E4%B8%8B%E7%95%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 · 全局下界与固定分配下界
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12_MILP%E4%B8%8ECP_SAT%E7%B2%BE%E7%A1%AE%E5%BB%BA%E6%A8%A1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 · MILP 与 CP-SAT 精确建模
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    后续章节大纲
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    后续章节大纲
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        范围与符号
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        正文统一模板
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#0113" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模型、解码、搜索与评测：01–13
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="模型、解码、搜索与评测：01–13">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#01-fjsp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 01 节：FJSP 的问题定义与手算排程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 02 节：数据解析、实例结构与独立校验
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#03-osms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 03 节：OS/MS 表示与编码约束
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#04" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 04 节：尾部追加解码器
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#05" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 05 节：空隙插入解码器
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#06" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 06 节：就绪工序与贪心构造
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#07" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 07 节：排程图、最长路与关键路径
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#08" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 08 节：局部搜索：机器与顺序邻域
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#09-sa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 09 节：模拟退火（SA）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-ts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 10 节：禁忌搜索（TS）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 11 节：全局下界与固定分配下界
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-milp-cp-sat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 12 节：MILP 与 CP-SAT 精确建模
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-13__md" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 13 节：13_实例_基线与可复现实验.md
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1417" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        进阶算法与流程整合：14–17
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="进阶算法与流程整合：14–17">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#14-14_os_msmd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 14 节：14_遗传算法与OS_MS变异.md
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15-15_md" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 15 节：15_模因算法与局部改进.md
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#16-16__lnsmd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 16 节：16_大邻域搜索_LNS.md
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#17-17_md" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 17 节：17_求解流程整合与结果诊断.md
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        后续 review 与检查
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E4%BA%94%E5%91%A8%E5%AD%A6%E4%B9%A0%E8%AE%A1%E5%88%92/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    五周学习计划
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E8%B5%84%E6%BA%90%E6%A0%B8%E9%AA%8C%E8%AE%B0%E5%BD%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    资源核验记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../JSSP%E7%AE%97%E6%B3%95/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JSSP 算法发展
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../FJSP%E7%AE%97%E6%B3%95/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FJSP 算法发展
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LotSizingProblem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    批量生产（LSP）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E5%BA%94%E7%94%A8%E5%BB%BA%E6%A8%A1/FAP/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    航空分配与排班
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E5%BA%94%E7%94%A8%E5%BB%BA%E6%A8%A1/Max_k_cut/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    图与网络优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../UnitCommitmentProblem/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    能源优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 · 求解器与实验
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    04 · 求解器与实验
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E5%85%AC%E5%BC%8F%E4%B8%8E%E4%BB%A3%E7%A0%81%E5%86%99%E4%BD%9C%E8%A7%84%E8%8C%83/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    公式、伪代码与代码写作规范
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E5%AE%9E%E9%AA%8C%E8%A7%84%E8%8C%83/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据集与实验规范
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95/Bucket_opt_SPP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dijkstra 桶优化：Dial 与 Radix Heap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E6%B1%82%E8%A7%A3%E5%99%A8%E5%AE%9E%E8%AE%AD/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    求解器实训
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%B7%AF%E5%BE%84%E8%A7%84%E5%88%92/VRPTW/%E7%A0%94%E7%A9%B6%E6%96%B9%E6%A1%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    纯 Python VRPTW 求解器开发方案
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E9%A1%B9%E7%9B%AE%E4%B8%8E%E5%AE%9E%E9%AA%8C%E5%A4%8D%E7%8E%B0/%E4%B8%93%E9%A2%98%E4%B8%8E%E5%AE%9E%E9%AA%8C%E8%AE%B0%E5%BD%95%E6%A8%A1%E6%9D%BF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    专题与实验记录模板
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 · 资料与练习
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_6" id="__nav_2_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    05 · 资料与练习
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%A0%87%E7%AD%BE%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    标签索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99%E4%B8%8E%E8%AE%B8%E5%8F%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考资料与许可
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%9C%AC%E5%9C%B0%E8%B5%84%E6%96%99%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    本地资料索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E5%AE%9A%E4%BB%B7%E5%BA%93%E5%AD%98%E7%A0%94%E7%A9%B6%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    定价、库存与不确定性
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%93%E9%A2%98/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%8E%E5%AF%B9%E5%81%B6%E9%9D%A2%E8%AF%95%E9%A2%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性规划与对偶四十题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E7%AB%9E%E8%B5%9B%E8%AE%AD%E7%BB%83/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    竞赛训练
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93/%E8%BF%90%E7%AD%B9%E4%BC%98%E5%8C%96%E7%AE%97%E6%B3%95%E5%B2%97%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    面试题库
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E8%BF%90%E7%AD%B9%E5%AD%A6%E5%9F%BA%E7%A1%80/Works/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学习与课程资料
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E5%85%B6%E4%BB%96%E4%B8%93%E9%A2%98/VRPmeetsNeurIPS/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交叉研究与趣味优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E8%A7%A3%E8%B0%9C/CPSAT_1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CP-SAT 解谜
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../index/algorithm_introduction/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    算法笔记
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    个人成长
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        范围与符号
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        正文统一模板
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#0113" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模型、解码、搜索与评测：01–13
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="模型、解码、搜索与评测：01–13">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#01-fjsp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 01 节：FJSP 的问题定义与手算排程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 02 节：数据解析、实例结构与独立校验
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#03-osms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 03 节：OS/MS 表示与编码约束
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#04" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 04 节：尾部追加解码器
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#05" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 05 节：空隙插入解码器
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#06" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 06 节：就绪工序与贪心构造
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#07" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 07 节：排程图、最长路与关键路径
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#08" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 08 节：局部搜索：机器与顺序邻域
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#09-sa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 09 节：模拟退火（SA）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-ts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 10 节：禁忌搜索（TS）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 11 节：全局下界与固定分配下界
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-milp-cp-sat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 12 节：MILP 与 CP-SAT 精确建模
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-13__md" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 13 节：13_实例_基线与可复现实验.md
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1417" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        进阶算法与流程整合：14–17
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="进阶算法与流程整合：14–17">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#14-14_os_msmd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 14 节：14_遗传算法与OS_MS变异.md
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15-15_md" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 15 节：15_模因算法与局部改进.md
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#16-16__lnsmd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 16 节：16_大邻域搜索_LNS.md
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#17-17_md" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第 17 节：17_求解流程整合与结果诊断.md
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        后续 review 与检查
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+
+  <nav class="md-path" aria-label="导航栏" >
+    <ol class="md-path__list">
+      
+      
+        
+  
+  
+    
+    
+      
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../../index/or_index/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    运筹优化
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../%E7%BB%8F%E5%85%B8%E4%BC%98%E5%8C%96%E9%97%AE%E9%A2%98/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    03 · 经典优化问题
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../JSP/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    调度与生产优化
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    FJSP 学习笔记
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%A0%87%E7%AD%BE%E7%B4%A2%E5%BC%95/#tag:fjsp" class="md-tag">FJSP</a>
+      
+    
+  </nav>
+
+
+  
+    <a href="https://github.com/fengmaker/my-website/edit/main/docs/运筹优化/调度与生产/FJSP/大纲.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/fengmaker/my-website/raw/main/docs/运筹优化/调度与生产/FJSP/大纲.md" title="查看本页的源代码" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
+    </a>
+  
+
+
+<h1 id="fjsp">FJSP 学习笔记大纲<a class="headerlink" href="#fjsp" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>整理自 FJSP 学习工作区的本地资料。教学正文与算法初稿沿用原有待 review 状态。核算与绘图脚本的原路径见<a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%9C%AC%E5%9C%B0%E8%B5%84%E6%96%99%E7%B4%A2%E5%BC%95/">本地资料索引</a>。</p>
+</blockquote>
+<p>状态：第 01–12 节正文初稿已完成，均待用户 review；第 13–17 节尚未编写。本文件保留全套章节安排，已写章节链接正文。后续按根目录准则逐节 review，用户另有批量授权时按其指定范围执行。</p>
+<h2 id="_1">范围与符号<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>本套聚焦标准、静态、确定性、不可抢占、单目标 FJSP，以最小化最大完工时间为目标。所有作业在时间 0 可用，机器始终可用；每道工序恰选一台候选机器，以正加工时间连续加工，允许工序间等待。本轮不纳入运输、换型、工人、日历、故障、动态到达、鲁棒或多目标约束。机器选择和同机排序都必须进入完整排程，单独的工序优先序或机器选择都不足以确定开始时间。</p>
+<p>下表集中解释本大纲中会用到的缩写，正文首次出现时仍会给出中文全称。计划中的算例数值来自贯穿 toy 或明确标作教学练习的手算数据；任何算法成绩须来自可复现的实际运行或经核验的来源。</p>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>中文含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSSP / FJSP</td>
+<td>作业车间调度问题 / 柔性作业车间调度问题</td>
+</tr>
+<tr>
+<td>Job / Operation / Machine</td>
+<td>工件 / 工序 / 机器</td>
+</tr>
+<tr>
+<td>OS / MS</td>
+<td>工序优先序编码 / 机器选择编码</td>
+</tr>
+<tr>
+<td>parser / validator / decoder</td>
+<td>输入解析器 / 独立排程校验器 / 将决策编码转换为排程的解码器</td>
+</tr>
+<tr>
+<td>Greedy / LS</td>
+<td>贪心构造 / 局部搜索</td>
+</tr>
+<tr>
+<td>SA / TS</td>
+<td>模拟退火 / 禁忌搜索</td>
+</tr>
+<tr>
+<td>MILP / CP-SAT</td>
+<td>混合整数线性规划 / 结合约束规划与布尔可满足性（SAT）等技术的求解器</td>
+</tr>
+<tr>
+<td>GA / LNS</td>
+<td>遗传算法 / 大邻域搜索</td>
+</tr>
+<tr>
+<td>DAG</td>
+<td>有向无环图</td>
+</tr>
+<tr>
+<td>UB / LB</td>
+<td>上界 / 下界；使用时说明针对全局问题、固定分配子问题还是搜索节点</td>
+</tr>
+<tr>
+<td>BKS</td>
+<td>已知最好解或最好值，不代表已证明最优</td>
+</tr>
+<tr>
+<td>head / tail</td>
+<td>前部长度 / 后部长度；沿用 JSSP 约定，分别为工序开始前与完成后的最长依赖加工长度，均不含本工序时长</td>
+</tr>
+</tbody>
+</table>
+<p>沿用 JSSP 笔记中的 <span class="arithmatex">\(J_j\)</span>、<span class="arithmatex">\(O_{j,k}\)</span>、<span class="arithmatex">\(M_r\)</span>、<span class="arithmatex">\(s_{j,k}\)</span>、<span class="arithmatex">\(c_{j,k}\)</span>、<span class="arithmatex">\(C_j\)</span> 和 <span class="arithmatex">\(C_{\max}\)</span>。FJSP 新增符号如下：</p>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathcal M_{j,k}\)</span></td>
+<td>工序 <span class="arithmatex">\(O_{j,k}\)</span> 可选机器的非空集合</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p_{j,k,r}\)</span></td>
+<td>工序 <span class="arithmatex">\(O_{j,k}\)</span> 选择机器 <span class="arithmatex">\(M_r\)</span> 时的加工时间</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(a_{j,k}\)</span></td>
+<td>工序实际选择的机器对象，取值为某个 <span class="arithmatex">\(M_r\in\mathcal M_{j,k}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>选择 <span class="arithmatex">\(a_{j,k}=M_r\)</span> 时，<span class="arithmatex">\(c_{j,k}=s_{j,k}+p_{j,k,r}\)</span>。JSSP 笔记中的 <span class="arithmatex">\(\mu_{j,k}\)</span> 继续表示已给定的机器；本套不复用它表示 FJSP 决策。程序中的整数机器 ID、工序 ID 和输入字段会在正文首次出现时映射到这些数学对象。</p>
+<p>主线沿用<a href="../%E4%BA%94%E5%91%A8%E5%AD%A6%E4%B9%A0%E8%AE%A1%E5%88%92/">FJSP 学习路线计划书</a>里的 2 作业、2 机器贯穿小例。需要隔离单个概念时，再计划额外的微型手算例或示意图，并在实际写作时逐项核算。JSSP 的问题基础、图模型、关键路径、搜索和评测仅补充 FJSP 改动处，读者可回看<a href="../../JSSP/">对应笔记</a>。</p>
+<h2 id="_2">正文统一模板<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>每节正文计划遵循“具体问题 → toy 直觉 → 记号/算法步骤 → 逐步手算或图示 → 易错点与适用前提 → 自检题及参考答案 → 复习速记卡”的顺序。自检题先于答案，题目覆盖本节目标；答案说明关键推理，不只给数值。速记卡用短问短答记录核心定义、边界条件与易混点。依照<a href="../../JSSP/%E7%AC%94%E8%AE%B0%E5%86%99%E4%BD%9C%E5%87%86%E5%88%99/">写作准则</a>逐节检查符号、公式、例子和链接，并按根目录准则执行逐节 review 流程。</p>
+<p>每节沿用下面的题卡骨架；题目、答案和速记卡都根据该节实际内容填写，不保留空白占位章节：</p>
+<div class="language-markdown highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-0-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-0-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-0-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-0-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-0-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-0-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-0-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-0-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-0-10">10</a></span>
+<span class="normal"><a href="#__codelineno-0-11">11</a></span>
+<span class="normal"><a href="#__codelineno-0-12">12</a></span>
+<span class="normal"><a href="#__codelineno-0-13">13</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1"></a><span class="gu">## 自检题</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3"></a>先列题目，留出读者作答空间。
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4"></a>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5"></a><span class="gu">### 参考答案</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6"></a>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7"></a>逐题说明推理与必要计算。
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8"></a>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="gu">## 复习速记卡</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10"></a>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11"></a>| 要立即想起的问题 | 本节要点 |
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12"></a>|---|---|
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13"></a>| 核心定义/边界是什么？ | 用简短答案概括 |
+</span></code></pre></div></td></tr></table></div>
+<h2 id="0113">模型、解码、搜索与评测：01–13<a class="headerlink" href="#0113" title="Permanent link">&para;</a></h2>
+<p>第 10 节禁忌搜索可在最小实践路线中暂缓；第 17 节的基础流程整合可提前配合本阶段使用。</p>
+<p><a id="ch01"></a></p>
+<h3 id="01-fjsp">第 01 节：<a href="../01_FJSP%E7%9A%84%E9%97%AE%E9%A2%98%E5%AE%9A%E4%B9%89%E4%B8%8E%E6%89%8B%E7%AE%97%E6%8E%92%E7%A8%8B/">FJSP 的问题定义与手算排程</a><a class="headerlink" href="#01-fjsp" title="Permanent link">&para;</a></h3>
+<p>正文初稿已完成，待用户 review。核算与图示检查见 <a href="../assets/01_validation/">本节记录</a>。</p>
+<p><strong>核心问题：</strong> 相比 JSSP，FJSP 新增了什么决策？如何区分可行性、目标值和最优性？</p>
+<p>计划小节：</p>
+<ol>
+<li>从车间工序链说明标准 FJSP 的范围和假设，并链接回<a href="../../JSSP/01_JSSP%E7%9A%84%E9%97%AE%E9%A2%98%E5%AE%9A%E4%B9%89%E4%B8%8E%E6%89%8B%E7%AE%97%E6%8E%92%E7%A8%8B/">JSSP 问题定义</a>。</li>
+<li>定义 <span class="arithmatex">\(\mathcal M_{j,k}\)</span>、<span class="arithmatex">\(p_{j,k,r}\)</span>、<span class="arithmatex">\(a_{j,k}\)</span>，区分已知选项、待选机器、待定开始时间。</li>
+<li>写出工艺先后、单机互斥、不可抢占、恰选一台机器和 <span class="arithmatex">\(C_{\max}\)</span> 目标；统一用半开区间表达加工占用。</li>
+<li>用现有 toy 对照相同机器选择下的两种机器顺序，手算每道工序的 <span class="arithmatex">\(s_{j,k}\)</span>、<span class="arithmatex">\(c_{j,k}\)</span> 和 <span class="arithmatex">\(C_{\max}\)</span>。</li>
+<li>按需增加一个短小分流例，单独看“最快机器”与总体负载的取舍；明确它只是手算教学例。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 画 toy 的两张甘特图，标出工艺弧、机器占用与最晚结束工序；补一张“决策分层”示意图。所有区间和数值从计划书中的实例重新核算后再写入正文。</p>
+<p><strong>完成后可检验：</strong> 给定一份候选排程，能逐项检查机器选择、工艺先后和机器冲突，重新算出 <span class="arithmatex">\(C_{\max}\)</span>，并说明为何可行不等于已证明最优。</p>
+<p><a id="ch02"></a></p>
+<h3 id="02">第 02 节：<a href="../02_%E6%95%B0%E6%8D%AE%E8%A7%A3%E6%9E%90_%E5%AE%9E%E4%BE%8B%E7%BB%93%E6%9E%84%E4%B8%8E%E7%8B%AC%E7%AB%8B%E6%A0%A1%E9%AA%8C/">数据解析、实例结构与独立校验</a><a class="headerlink" href="#02" title="Permanent link">&para;</a></h3>
+<p>正文初稿已完成，待用户 review。样例、校验与图示检查见 <a href="../assets/02_validation/">本节记录</a>。</p>
+<p><strong>核心问题：</strong> 如何从一种明确的数据格式得到可靠的实例对象，并用独立路径核验排程？</p>
+<p>计划小节：</p>
+<ol>
+<li>确定本轮只接入一种明确格式；沿用路线计划书所选数据源，写正文时再核对该版本的字段顺序和机器编号约定。</li>
+<li>设计 <code>Instance → Jobs → Operations → Options</code> 的结构，保留工件/工序身份、候选机器和机器相关时长。</li>
+<li>规划解析器检查：工序/机器数量、选项非空、机器范围、正时长、输入项完整消费及错误定位。</li>
+<li>定义排程输出字段和机器编号转换，说明内部零基 ID 如何映射 <span class="arithmatex">\(J_j\)</span>、<span class="arithmatex">\(O_{j,k}\)</span>、<span class="arithmatex">\(M_r\)</span>。</li>
+<li>独立校验器从原实例与输出检查工序恰好一次、合法选择、时长、非负开始、工序先后、机器不重叠，并重算 <span class="arithmatex">\(C_{\max}\)</span>。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 用 toy 输入逐个解释候选项；画出“文本 → 实例 → 解码器输出 → 校验器”数据流；计划几种坏排程的小表，包含遗漏、非法机器、错误时长、重叠和工艺顺序错误。</p>
+<p><strong>完成后可检验：</strong> 能手查解析器生成的实例摘要；能说明解析器与校验器各自负责什么；能让校验器拒绝每类预设的非法排程。</p>
+<p><a id="ch03"></a></p>
+<h3 id="03-osms">第 03 节：<a href="../03_OS_MS%E8%A1%A8%E7%A4%BA%E4%B8%8E%E7%BC%96%E7%A0%81%E7%BA%A6%E6%9D%9F/">OS/MS 表示与编码约束</a><a class="headerlink" href="#03-osms" title="Permanent link">&para;</a></h3>
+<p>正文初稿已完成，待用户 review。编码映射、合法性与图示检查见 <a href="../assets/03_04_validation/">本轮记录</a>。正文固定 MS 值为零基实际机器 ID，槽位按固定工序身份排列。</p>
+<p><strong>核心问题：</strong> 如何分别编码工序处理优先序和候选机器选择，并保持二者指向同一组工序？</p>
+<p>计划小节：</p>
+<ol>
+<li>介绍 MS：按固定工序身份记录 <span class="arithmatex">\(a_{j,k}\)</span>，只允许从 <span class="arithmatex">\(\mathcal M_{j,k}\)</span> 中选取。</li>
+<li>介绍 OS：按工件记录符号；<span class="arithmatex">\(J_j\)</span> 第 <span class="arithmatex">\(k\)</span> 次出现解释为 <span class="arithmatex">\(O_{j,k}\)</span>。</li>
+<li>用贯穿 toy 展开一个 OS 到工序序列的映射表，并对照 MS 的固定身份索引。</li>
+<li>写 OS 长度、各工件符号计数和 MS 合法值的编码不变量。</li>
+<li>说明 OS 是解码器使用的优先序而非真实时间排序；同一编码也不应被误称为完整排程。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 将两种 OS 手工展开为具体工序，再画 MS 槽位与工序 ID 的映射；用改动前后 OS 展示为什么出现次序改变会重解释工序身份。</p>
+<p><strong>完成后可检验：</strong> 能手工展开 OS、检查计数，按固定工序身份读取 MS，并指出非法编码与完整排程的区别。</p>
+<p><a id="ch04"></a></p>
+<h3 id="04">第 04 节：<a href="../04_%E5%B0%BE%E9%83%A8%E8%BF%BD%E5%8A%A0%E8%A7%A3%E7%A0%81%E5%99%A8/">尾部追加解码器</a><a class="headerlink" href="#04" title="Permanent link">&para;</a></h3>
+<p>正文初稿已完成，待用户 review。状态轨迹、48 对合法编码的独立输出校验与空隙反例见 <a href="../assets/03_04_validation/">本轮记录</a>。</p>
+<p><strong>核心问题：</strong> 给定合法 OS/MS，如何用简单状态递推生成一份可行排程？</p>
+<p>计划小节：</p>
+<ol>
+<li>定义工件就绪时刻和机器尾部时刻两类状态，初始化与更新规则。</li>
+<li>对 OS 当前工序读取对应机器及 <span class="arithmatex">\(p_{j,k,r}\)</span>，逐步计算开始与结束时间。</li>
+<li>解释为何等待工件前序且追加到机器尾部，可在标准假设下维持两类约束。</li>
+<li>标出追加解码器的局限：不回填机器空隙，输出取决于编码和处理顺序。</li>
+<li>将生成结果交给独立校验器，区分解码器的构造逻辑与校验器的职责。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 对 toy 的一组 OS/MS 逐行填状态表，并画出机器时间轴；用另一种 OS 显示相同 MS 可以产生不同排序。</p>
+<p><strong>完成后可检验：</strong> 能不跳步算完一遍追加解码，解释每一步取较晚时刻的原因，并用区间验证输出满足工序先后和机器互斥。</p>
+<p><a id="ch05"></a></p>
+<h3 id="05">第 05 节：<a href="../05_%E7%A9%BA%E9%9A%99%E6%8F%92%E5%85%A5%E8%A7%A3%E7%A0%81%E5%99%A8/">空隙插入解码器</a><a class="headerlink" href="#05" title="Permanent link">&para;</a></h3>
+<p>正文初稿已完成，待用户 review。空隙扫描、固定 MS 下的主动性、同一编码相对追加的非劣保证与图示检查见 <a href="../assets/05_06_validation/">本轮记录</a>。</p>
+<p><strong>核心问题：</strong> 如何把工序放入满足前序完成时刻的最早可用机器空隙？</p>
+<p>计划小节：</p>
+<ol>
+<li>将每台机器已排工序维护为按开始时间排序的半开区间。</li>
+<li>从当前工件就绪时刻开始查找，要求候选空隙能容纳完整的 <span class="arithmatex">\(p_{j,k,r}\)</span>。</li>
+<li>插入后更新工件状态与机器区间表，说明何时追加到队尾。</li>
+<li>对照尾部追加，区分 OS 的处理顺序与插入后机器队列顺序。</li>
+<li>讨论实现边界：相邻端点可共用、零长度区间不在模型中、额外日历等约束需要扩展。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 计划一个小型“先排长工序、后排短工序”的空隙例，手算扫描过程并画插入前后甘特图。</p>
+<p><strong>完成后可检验：</strong> 能检查一个空隙是否完整容纳工序，手算最早插入时刻，并解释插入版机器顺序为何可能不同于 OS 处理序。</p>
+<p><a id="ch06"></a></p>
+<h3 id="06">第 06 节：<a href="../06_%E5%B0%B1%E7%BB%AA%E5%B7%A5%E5%BA%8F%E4%B8%8E%E8%B4%AA%E5%BF%83%E6%9E%84%E9%80%A0/">就绪工序与贪心构造</a><a class="headerlink" href="#06" title="Permanent link">&para;</a></h3>
+<p>正文初稿已完成，待用户 review。SPT、ECT 的完整候选表、随机基线、分流反例与输出校验见 <a href="../assets/05_06_validation/">本轮记录</a>。</p>
+<p><strong>核心问题：</strong> 怎样在每一步选择就绪工序和机器选项，快速得到可行初始解？</p>
+<p>计划小节：</p>
+<ol>
+<li>定义前序已排入、完成时刻已知的构造就绪工序集合，以及可选 <code>(工序, 机器)</code> 候选；区分构造就绪和物理时刻可立即开工。</li>
+<li>规划基于最短可选时长的派工规则，区分局部加工时长与预计完工时刻。</li>
+<li>规划按预计结束时间选工序/机器的规则，并明确它如何匹配当前解码器的空隙语义。</li>
+<li>固定并记录同分时的优先顺序，处理同分、唯一机器选项和更新后的就绪集合。</li>
+<li>保留随机合法构造作为基线；统一用独立校验器检查，并报告负载/空闲信息的含义。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 在 toy 上制作每步候选表，至少演示两种规则得到的选择轨迹；新增数值只在正文中核算后列出。</p>
+<p><strong>完成后可检验：</strong> 能从空状态手推一次贪心构造，说明规则评分字段及其限制，并判断比较两条构造策略时是否使用了相同解码器。</p>
+<p><a id="ch07"></a></p>
+<h3 id="07">第 07 节：<a href="../07_%E6%8E%92%E7%A8%8B%E5%9B%BE_%E6%9C%80%E9%95%BF%E8%B7%AF%E4%B8%8E%E5%85%B3%E9%94%AE%E8%B7%AF%E5%BE%84/">排程图、最长路与关键路径</a><a class="headerlink" href="#07" title="Permanent link">&para;</a></h3>
+<p>正文初稿已完成，待用户 review。固定队列图、head/tail、并列关键路径与图示检查见 <a href="../assets/07_08_validation/">本轮记录</a>。正文使用大写 <span class="arithmatex">\(H_u\)</span>、<span class="arithmatex">\(Q_u\)</span>，避免与固定工序 ID 和构造计数混淆。</p>
+<p><strong>核心问题：</strong> 固定机器选择与机器顺序后，如何由约束图分析最早排程和瓶颈链？</p>
+<p>计划小节：</p>
+<ol>
+<li>复习<a href="../../JSSP/02_%E6%9C%BA%E5%99%A8%E9%A1%BA%E5%BA%8F%E4%B8%8E%E6%9E%90%E5%8F%96%E5%9B%BE/">JSSP 析取图</a>、<a href="../../JSSP/03_%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F_%E6%9C%80%E9%95%BF%E8%B7%AF%E4%B8%8EDecoder/">拓扑排序与最长路</a>及<a href="../../JSSP/04_%E5%85%B3%E9%94%AE%E8%B7%AF%E5%BE%84_head_tail_%E6%9D%BE%E5%BC%9B%E9%87%8F%E4%B8%8E%E5%85%B3%E9%94%AE%E5%9D%97/">关键路径工具</a>，聚焦 FJSP 的改动。</li>
+<li>依据当前机器分配，用所选机器加工时间建立工序节点、工艺弧和相邻机器弧。</li>
+<li>讲清固定分配和机器队列后 DAG、拓扑序、最长路和最早时间的关系及其前提。</li>
+<li>计算 head/tail、松弛量并回溯一条或多条关键路径；在选定关键路径上，识别连续位于同一机器的极大工序段作为关键块，区分机器负载和关键路径。</li>
+<li>说明换机/换序会改变时长或弧集合，需要重建或更新分析；列出哪些关键块邻域只在固定机器分配及其前提下讨论，避免把 JSSP 性质无条件迁入。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 对 toy 的一个已解码排程画工艺/机器弧并算最长路，再用甘特图高亮关键链和关键块；若路径有并列，图示说明如何呈现。</p>
+<p><strong>完成后可检验：</strong> 能在固定分配/顺序前提下检查图是否有环、手算最早时间与一条关键路径，并解释“机器忙得久”不等于“关键”。</p>
+<p><a id="ch08"></a></p>
+<h3 id="08">第 08 节：<a href="../08_%E5%B1%80%E9%83%A8%E6%90%9C%E7%B4%A2_%E6%9C%BA%E5%99%A8%E4%B8%8E%E9%A1%BA%E5%BA%8F%E9%82%BB%E5%9F%9F/">局部搜索：机器与顺序邻域</a><a class="headerlink" href="#08" title="Permanent link">&para;</a></h3>
+<p>正文初稿已完成，待用户 review。移动手算、完整基本邻域、首次改进、局部最优反例与关键偏置示例见 <a href="../assets/07_08_validation/">本轮记录</a>。</p>
+<p><strong>核心问题：</strong> 怎样分别改动机器分配和优先序，并可靠评价候选排程？</p>
+<p>计划小节：</p>
+<ol>
+<li>定义机器重选（MS-change）：只把一道工序改派到另一个合法候选机器，并更新对应时长。</li>
+<li>定义工序序列交换（OS-swap）和插入（OS-insert）：保持每个工件的出现次数，修改跨工件的相对优先序。</li>
+<li>区分编码变化、机器队列变化和排程变化；计划联合机器重选与顺序移动，以及提高关键工序被选中概率的偏置策略。</li>
+<li>说明经典 JSSP 的 N5 只处理特定固定机器队列中的排序移动，不包含机器重选；其适用前提和可迁移部分需逐项核对，不能视为完整 FJSP 邻域。规划随机抽样和首次改进两种搜索流程。</li>
+<li>每次移动后完整解码并由独立校验器检查；说明局部最优依赖邻域与评价方式，引用<a href="../../JSSP/06_%E5%B1%80%E9%83%A8%E6%90%9C%E7%B4%A2_%E7%A7%BB%E5%8A%A8%E4%B8%8E%E5%8F%AF%E8%A1%8C%E6%80%A7/">JSSP 局部搜索</a>作基础回查。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 用 toy 手算一个换机、一个顺序移动和一个联合移动，再比较各工序时间与 <span class="arithmatex">\(C_{\max}\)</span>；用箭头图展示每类移动改变的字段，并标出关键工序偏置如何改变候选选择概率。</p>
+<p><strong>完成后可检验：</strong> 能检查邻居的 OS/MS 不变量，手算移动后排程并说明严格改善、持平或变差，以及单一邻域可能遗漏哪类决策。</p>
+<p><a id="ch09"></a></p>
+<h3 id="09-sa">第 09 节：<a href="../09_%E6%A8%A1%E6%8B%9F%E9%80%80%E7%81%AB_SA/">模拟退火（SA）</a><a class="headerlink" href="#09-sa" title="Permanent link">&para;</a></h3>
+<p>正文初稿已完成，待用户 review。下面保留本节写作计划，手算、真实轨迹与答案见正文。</p>
+<p><strong>核心问题：</strong> 如何控制性地接受变差候选，同时保证最终返回历史最好解？</p>
+<p>计划小节：</p>
+<ol>
+<li>复用<a href="../../JSSP/08_%E6%A8%A1%E6%8B%9F%E9%80%80%E7%81%AB_SA/">JSSP SA 基础</a>，定义当前解、候选解、历史最好解和目标差值 <span class="arithmatex">\(\Delta C_{\max}\)</span>。</li>
+<li>解释改善/持平接受与变差按温度概率接受的流程，明确抽样条件。</li>
+<li>规划初温、降温、停止预算、随机种子和重启的最小实现及日志字段。</li>
+<li>比较只改 MS、只改 OS、混合邻域时的采样与预算分配方式。</li>
+<li>列出诊断入口：没有变差候选、接受率过高/过低、解码成本过大、历史最好解未正确保存。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 给定几条候选差值和温度，手算接受概率表达与状态更新；计划用运行日志绘制收敛曲线。</p>
+<p><strong>完成后可检验：</strong> 能跟踪一次 SA 状态变化，区分当前解与历史最好解，并指出随机种子、候选预算和墙钟预算对复现的作用。</p>
+<p><a id="ch10"></a></p>
+<h3 id="10-ts">第 10 节：<a href="../10_%E7%A6%81%E5%BF%8C%E6%90%9C%E7%B4%A2_TS/">禁忌搜索（TS）</a><a class="headerlink" href="#10-ts" title="Permanent link">&para;</a></h3>
+<p>正文初稿已完成，待用户 review。下面保留本节写作计划，属性、期限、筛选与轨迹见正文。</p>
+<p><strong>核心问题：</strong> 怎样记录近期移动，减少回退并继续探索两类耦合决策？</p>
+<p>计划小节：</p>
+<ol>
+<li>回查<a href="../../JSSP/09_%E7%A6%81%E5%BF%8C%E6%90%9C%E7%B4%A2_TS/">JSSP TS 基础</a>，明确禁忌属性、禁忌期限、特赦规则与历史最好解。</li>
+<li>为机器变更与顺序变更分别规划可记录属性，说明反向移动和属性粒度的取舍。</li>
+<li>设计候选集筛选、允许移动的评分、禁忌期限更新与特赦流程。</li>
+<li>讨论自适应禁忌期限、候选抽样和多样化策略作为可选扩展。</li>
+<li>记录迭代数、目标、禁忌表摘要和运行预算，以独立校验器复核输出。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 用少量手工构造的移动列表画出禁忌表随迭代变化的轨迹，演示一次特赦条件。</p>
+<p><strong>完成后可检验：</strong> 能手工执行几轮 TS，指出一个移动何时进入禁忌、何时满足特赦条件，并解释 TS 与 SA 接受机制的差异。</p>
+<p><a id="ch11"></a></p>
+<h3 id="11">第 11 节：<a href="../11_%E5%85%A8%E5%B1%80%E4%B8%8B%E7%95%8C%E4%B8%8E%E5%9B%BA%E5%AE%9A%E5%88%86%E9%85%8D%E4%B8%8B%E7%95%8C/">全局下界与固定分配下界</a><a class="headerlink" href="#11" title="Permanent link">&para;</a></h3>
+<p>正文初稿已完成，待用户 review。下面保留本节写作计划，界的范围、四叶证明与完整队列核算见正文。</p>
+<p><strong>核心问题：</strong> 一个下界适用于所有机器分配，还是只适用于给定的 MS？</p>
+<p>计划小节：</p>
+<ol>
+<li>从工件工艺链得到使用最短候选时长的全局估计，并写清每道工序的松弛选择。</li>
+<li>从总最短工作量与机器总容量构造全局负载估计，注明整数时长下的取整条件。</li>
+<li>固定 <span class="arithmatex">\(a_{j,k}\)</span> 后计算各机负载，说明它是对应固定分配子问题的下界。</li>
+<li>对照某个 MS 的机器负载、固定 MS 的排程上界和全局下界，不把它们混为一谈。</li>
+<li>介绍上下界在分支定界中的接口：当前可行排程提供上界，节点下界用于排除不可能改进的分支；说明下界必须覆盖该节点剩余决策，固定分配的负载界不能冒充全局下界。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 在贯穿小例上逐个计算工序最短时长、工件工艺链和总负载下界；用一张包含“界适用范围”的示意表对比固定/全局含义。</p>
+<p><strong>完成后可检验：</strong> 能重算两类简单全局下界和固定 MS 负载界，并判断给定结论是否越过了该界的适用范围。</p>
+<p><a id="ch12"></a></p>
+<h3 id="12-milp-cp-sat">第 12 节：<a href="../12_MILP%E4%B8%8ECP_SAT%E7%B2%BE%E7%A1%AE%E5%BB%BA%E6%A8%A1/">MILP 与 CP-SAT 精确建模</a><a class="headerlink" href="#12-milp-cp-sat" title="Permanent link">&para;</a></h3>
+<p>正文初稿已完成，待用户 review。下面保留本节写作计划，模型、真实求解状态、导出排程和负例见正文。</p>
+<p><strong>核心问题：</strong> 如何把候选机器选择、时间变量、工序先后和机器互斥完整写进精确模型？</p>
+<p>计划小节：</p>
+<ol>
+<li>回顾<a href="../../JSSP/11_%E4%B8%8B%E7%95%8C%E4%B8%8E%E7%B2%BE%E7%A1%AE%E6%B1%82%E8%A7%A3_BB_MILP_CP/">JSSP 精确模型</a>，划分决策变量、约束和 <span class="arithmatex">\(C_{\max}\)</span> 目标。</li>
+<li>规划 MILP 的选项选择变量与时间关系，列出大 M 常数法/指示约束需要说明的边界和建模权衡。</li>
+<li>规划 CP-SAT 的选项存在变量、可选区间、恰选一项、工序先后和机器不重叠约束。</li>
+<li>说明主工序时间与被选区间必须同步，避免工艺链和机器占用落在不同时间变量上。</li>
+<li>记录 OPTIMAL、FEASIBLE、UNKNOWN 等求解状态、目标值和下界；将导出解送入独立校验器。</li>
+<li>把第 11 节的上界/下界接到分支定界概念：通过固定部分机器选择或顺序形成节点，用有效节点下界裁剪，并在搜索闭合时解释最优性证明；不把概念接口等同于实现完整算法。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 以单个工序的机器选项画布尔选择/可选区间关系，再用 toy 画约束网络；计划求解器对照时才记录版本、限时和真实状态。</p>
+<p><strong>完成后可检验：</strong> 能口头解释每种约束保护的语义，检查模型是否漏掉机器选择或时间同步，并正确区分可行解与最优性证明。</p>
+<p><a id="ch13"></a></p>
+<h3 id="13-13__md">第 13 节：<code>13_实例_基线与可复现实验.md</code><a class="headerlink" href="#13-13__md" title="Permanent link">&para;</a></h3>
+<p><strong>核心问题：</strong> 怎样设计可信对比，使输入、预算、参考值、统计和结论都可复查？</p>
+<p>计划小节：</p>
+<ol>
+<li>沿用<a href="../../JSSP/13_%E6%A0%87%E5%87%86%E6%95%B0%E6%8D%AE%E9%9B%86%E4%B8%8E%E5%8F%AF%E5%A4%8D%E7%8E%B0%E5%AE%9E%E9%AA%8C/">JSSP 基准与复现实验</a>的核验习惯，明确 FJSP 实例语义和来源快照。</li>
+<li>规划实例清单、格式适配、机器编号归一和参考上下界记录。</li>
+<li>设定 Greedy、LS、SA/TS 与精确小实例对照的基线、种子、线程和预算边界。</li>
+<li>汇总最好/均值/离散程度、可行率、相对界指标及原始逐次日志，区分已证明最优与公开上界。</li>
+<li>计划从 toy 与微型实例开始，扩展至所选公开基准；任何外部结果须在写正文时核对来源与适用实例。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 用明确标注的人工教学数据练习统计汇总，计划甘特图、预算对比图和结果汇总图；正式算法成绩须来自可复现的运行或已核验来源。</p>
+<p><strong>完成后可检验：</strong> 能审查一次实验是否同输入、同预算、可重复，能从原始记录重新生成摘要，并避免把 BKS、下界和已证明最优混为一谈。</p>
+<h2 id="1417">进阶算法与流程整合：14–17<a class="headerlink" href="#1417" title="Permanent link">&para;</a></h2>
+<p><a id="ch14"></a></p>
+<h3 id="14-14_os_msmd">第 14 节：<code>14_遗传算法与OS_MS变异.md</code><a class="headerlink" href="#14-14_os_msmd" title="Permanent link">&para;</a></h3>
+<p><strong>核心问题：</strong> 怎样对同时包含机器选择和工序优先序的个体进行群体搜索？</p>
+<p>计划小节：</p>
+<ol>
+<li>定义个体中的 MS 与 OS 染色体及适应度所依赖的解码器。</li>
+<li>设计满足各工件计数的 OS 初始化/交叉/变异方式，并显式检查编码合法性。</li>
+<li>设计保持候选机器范围的 MS 初始化/交叉/变异方式。</li>
+<li>讨论两条染色体联动、重复个体、种群多样性和修复策略。</li>
+<li>规划精英保留、选择、代数/计算预算与历史最好解记录。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 用 toy 展示两名家长到子代的 OS/MS 操作，再逐项验证符号计数和机器选项；增加一个故意非法的子代并展示检测/修复步骤。</p>
+<p><strong>完成后可检验：</strong> 能手工执行一次编码交叉，检查后代能否解码，并解释遗传操作影响的是机器选择、优先序还是二者。</p>
+<p><a id="ch15"></a></p>
+<h3 id="15-15_md">第 15 节：<code>15_模因算法与局部改进.md</code><a class="headerlink" href="#15-15_md" title="Permanent link">&para;</a></h3>
+<p><strong>核心问题：</strong> 怎样安排种群探索与每个个体的局部搜索，使计算预算去到有价值的位置？</p>
+<p>计划小节：</p>
+<ol>
+<li>说明模因算法由群体搜索与局部改进组成，复用第 14 节表示和第 08 节邻域。</li>
+<li>对比每代全部个体改进、部分个体改进和按停滞触发改进的预算安排。</li>
+<li>规划局部搜索强度、触发频率、精英个体保护和种群多样性记录。</li>
+<li>讨论个体重复、过早收敛、局部搜索成本及 OS/MS 两类邻域覆盖。</li>
+<li>设计消融比较，让只运行遗传算法与遗传算法加局部改进使用可比的总预算。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 画“选择 → 交叉/变异 → 局部改进 → 选择性保留”的一代流程；用符号化预算条展示不同改进策略。</p>
+<p><strong>完成后可检验：</strong> 能追踪某个个体经历的群体与局部改动，解释如何比较混合前后，并识别局部搜索可能吞掉的预算。</p>
+<p><a id="ch16"></a></p>
+<h3 id="16-16__lnsmd">第 16 节：<code>16_大邻域搜索_LNS.md</code><a class="headerlink" href="#16-16__lnsmd" title="Permanent link">&para;</a></h3>
+<p><strong>核心问题：</strong> 当小步移动受限时，怎样暂时移除部分机器/顺序决策，再重建一个可行解？</p>
+<p>计划小节：</p>
+<ol>
+<li>定义破坏集、保留部分和修复过程，区分只破坏 MS、只破坏 OS 与联合破坏。</li>
+<li>规划随机、关键路径相关或高负载相关的破坏策略。</li>
+<li>规划贪心、追加/插入解码器或小型约束规划子问题等修复入口，并明确每种修复的可行性检查。</li>
+<li>讨论固定规模破坏与自适应规模/算子选择的复杂度和可解释性。</li>
+<li>记录接受规则、破坏/修复耗时、可行率和改进，保持与 SA/TS 同口径预算对比。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 在 toy 上拿掉一项或几项机器选择/优先关系，画出保留与待重建部分，再逐步修复并交独立校验器。</p>
+<p><strong>完成后可检验：</strong> 能指出一次破坏具体移除了什么，手工走完修复并检查完整性，解释 LNS 与小邻域每步移动的差异。</p>
+<p><a id="ch17"></a></p>
+<h3 id="17-17_md">第 17 节：<code>17_求解流程整合与结果诊断.md</code><a class="headerlink" href="#17-17_md" title="Permanent link">&para;</a></h3>
+<p><strong>核心问题：</strong> 如何把解析、构造、搜索、校验和实验接成可重复流程，并据证据选择下一项改进？</p>
+<p>计划小节：</p>
+<ol>
+<li>整理统一的实例、排程、评分和校验接口，画从解析器到结果记录的端到端流程。</li>
+<li>规划 toy 正确性闭环、Greedy 基线、搜索算法和精确小实例对照之间的调用关系。</li>
+<li>用实际运行生成诊断视图：可行性问题、解码成本、邻域命中、接受率、停滞和界差距分别指向不同检查。</li>
+<li>根据测得瓶颈选择增量解码、邻域调整、局部改进或更强修复等后续方向；实现前先界定可验证假设。</li>
+<li>整理运行命令、配置、随机种子、数据清单和报告，使结果能从原始记录重建。</li>
+</ol>
+<p><strong>手算/图示计划：</strong> 用项目结构图和一张“观察到的信号 → 下一项核查”诊断图，由项目记录填充相应数值。</p>
+<p><strong>完成后可检验：</strong> 能从原始实例复现一次可行排程与指标，利用日志解释至少一个具体瓶颈，并提出可检验而非凭印象的下一步。</p>
+<h2 id="review">后续 review 与检查<a class="headerlink" href="#review" title="Permanent link">&para;</a></h2>
+<p>目前第 01–12 节正文初稿均待用户 review，其余章节保留写作计划。反馈合并到对应章节或大纲条目；可复用的写作反馈合并到根目录准则。每节单独维护 review 状态，认可一节不等于认可全套。</p>
+<p>正文写作时按准则检查数学记号、公式、图文数据、例子核算、自检题答案、相对链接和预览。候选论文、基准参考值及近期算法记录须届时核实原始或官方来源；当前大纲不把它们写作已核验事实。</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; cjs
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.top", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.path", "navigation.prune", "navigation.instant", "navigation.instant.progress", "toc.follow", "navigation.tracking", "content.code.copy", "content.code.select", "content.code.annotate", "content.action.edit", "content.action.view"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,251 @@
+<div id="svd-geometry-explainer">
+  <h2>SVD：单位圆如何变成椭圆</h2>
+  <div class="svd-stage-row">
+    <span id="svd-stage-title"></span>
+    <span id="svd-stage-count" class="text-small text-muted tabular-nums"></span>
+  </div>
+  <svg id="svd-stage-svg" role="img" aria-labelledby="svd-stage-title svd-stage-detail"></svg>
+  <div id="svd-stage-detail" class="svd-detail text-muted" aria-live="polite"></div>
+  <div class="viz-controls" aria-label="SVD 分解步骤">
+    <button id="svd-prev" class="btn btn-ghost" type="button">上一步</button>
+    <button id="svd-next" class="btn btn-primary" type="button">下一步</button>
+  </div>
+</div>
+
+<style>
+  #svd-geometry-explainer {
+    width: 100%;
+    color: var(--foreground);
+  }
+  #svd-geometry-explainer h2 {
+    margin: 0 0 0.75rem;
+  }
+  #svd-geometry-explainer .svd-stage-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.35rem;
+    font-weight: 500;
+  }
+  #svd-stage-svg {
+    display: block;
+    width: 100%;
+    height: 420px;
+  }
+  #svd-geometry-explainer .svd-detail {
+    min-height: 1.6em;
+    margin: 0.35rem 0 0.75rem;
+  }
+  #svd-geometry-explainer .viz-controls {
+    justify-content: center;
+  }
+  @media (max-width: 480px) {
+    #svd-stage-svg { height: 360px; }
+  }
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById('svd-geometry-explainer');
+  const svg = document.getElementById('svd-stage-svg');
+  const title = document.getElementById('svd-stage-title');
+  const count = document.getElementById('svd-stage-count');
+  const detail = document.getElementById('svd-stage-detail');
+  const prev = document.getElementById('svd-prev');
+  const next = document.getElementById('svd-next');
+  const NS = 'http://www.w3.org/2000/svg';
+  const thetaV = 32 * Math.PI / 180;
+  const thetaU = -28 * Math.PI / 180;
+  const sigma1 = 2.3;
+  const sigma2 = 0.75;
+
+  const rot = a => [Math.cos(a), -Math.sin(a), Math.sin(a), Math.cos(a)];
+  const mul = (A, B) => [
+    A[0] * B[0] + A[1] * B[2],
+    A[0] * B[1] + A[1] * B[3],
+    A[2] * B[0] + A[3] * B[2],
+    A[2] * B[1] + A[3] * B[3]
+  ];
+  const apply = (M, p) => [M[0] * p[0] + M[1] * p[1], M[2] * p[0] + M[3] * p[1]];
+  const V = rot(thetaV);
+  const Vt = rot(-thetaV);
+  const U = rot(thetaU);
+  const S = [sigma1, 0, 0, sigma2];
+  const transforms = [
+    [1, 0, 0, 1],
+    Vt,
+    mul(S, Vt),
+    mul(U, mul(S, Vt))
+  ];
+  const basis = [
+    [[V[0], V[2]], [V[1], V[3]]],
+    [[1, 0], [0, 1]],
+    [[sigma1, 0], [0, sigma2]],
+    [[sigma1 * U[0], sigma1 * U[2]], [sigma2 * U[1], sigma2 * U[3]]]
+  ];
+  const stages = [
+    {
+      title: '1 · 输入：单位圆与右奇异方向',
+      detail: 'v₁、v₂ 是输入空间中的正交主方向；圆上的每个点代表一个单位输入。',
+      labels: ['v₁', 'v₂']
+    },
+    {
+      title: '2 · Vᵀ：把输入主方向对齐坐标轴',
+      detail: '正交变换只旋转或反射；圆仍是圆，长度与夹角不变。',
+      labels: ['e₁', 'e₂']
+    },
+    {
+      title: '3 · Σ：沿两个主方向分别缩放',
+      detail: '第一个方向放大 2.30 倍，第二个方向缩放到 0.75 倍，圆变成轴对齐椭圆。',
+      labels: ['σ₁e₁', 'σ₂e₂']
+    },
+    {
+      title: '4 · U：把椭圆旋转到输出方向',
+      detail: '最终椭圆的半轴方向是 u₁、u₂，半轴长度就是奇异值 σ₁、σ₂。',
+      labels: ['σ₁u₁', 'σ₂u₂']
+    }
+  ];
+
+  const saved = window.openai && window.openai.widgetState && window.openai.widgetState.modelContent;
+  let step = saved && Number.isInteger(saved.step) ? Math.max(0, Math.min(3, saved.step)) : 0;
+  let currentM = transforms[step].slice();
+  let currentBasis = basis[step].map(p => p.slice());
+  let animation = null;
+
+  const el = (name, attrs = {}) => {
+    const node = document.createElementNS(NS, name);
+    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+    return node;
+  };
+
+  const draw = () => {
+    const width = Math.max(300, Math.floor(svg.getBoundingClientRect().width || 700));
+    const height = Math.max(340, Math.floor(svg.getBoundingClientRect().height || 420));
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.replaceChildren();
+
+    const svgTitle = el('title');
+    svgTitle.textContent = stages[step].title;
+    const svgDesc = el('desc');
+    svgDesc.textContent = stages[step].detail;
+    svg.append(svgTitle, svgDesc);
+
+    const cx = width / 2;
+    const cy = height / 2;
+    const scale = Math.min(78, (width - 80) / (2 * 2.6), (height - 70) / (2 * 2.6));
+    const sx = x => cx + scale * x;
+    const sy = y => cy - scale * y;
+
+    svg.appendChild(el('rect', {
+      x: 8, y: 8, width: width - 16, height: height - 16,
+      rx: 0, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1
+    }));
+
+    const axisX = el('line', { x1: 24, y1: cy, x2: width - 24, y2: cy, stroke: 'var(--border)', 'stroke-width': 1 });
+    const axisY = el('line', { x1: cx, y1: 24, x2: cx, y2: height - 24, stroke: 'var(--border)', 'stroke-width': 1 });
+    svg.append(axisX, axisY);
+
+    const xLabel = el('text', { x: width - 30, y: cy - 8, fill: 'var(--muted-foreground)', 'font-size': 12, 'text-anchor': 'end' });
+    xLabel.textContent = step === 3 ? '输出 1' : '坐标 1';
+    const yLabel = el('text', { x: cx + 8, y: 30, fill: 'var(--muted-foreground)', 'font-size': 12 });
+    yLabel.textContent = step === 3 ? '输出 2' : '坐标 2';
+    svg.append(xLabel, yLabel);
+
+    if (step >= 2) {
+      svg.appendChild(el('circle', {
+        cx, cy, r: scale, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1, 'stroke-dasharray': '5 5'
+      }));
+    }
+
+    const points = [];
+    for (let i = 0; i <= 180; i++) {
+      const t = i * Math.PI * 2 / 180;
+      const p = apply(currentM, [Math.cos(t), Math.sin(t)]);
+      points.push(`${i === 0 ? 'M' : 'L'}${sx(p[0]).toFixed(2)},${sy(p[1]).toFixed(2)}`);
+    }
+    points.push('Z');
+    svg.appendChild(el('path', {
+      d: points.join(' '), fill: 'var(--viz-series-1)', 'fill-opacity': 0.12,
+      stroke: 'var(--viz-series-1)', 'stroke-width': 2
+    }));
+
+    const sampleAngle = thetaV + 0.72;
+    const sample = apply(currentM, [Math.cos(sampleAngle), Math.sin(sampleAngle)]);
+    svg.appendChild(el('circle', {
+      cx: sx(sample[0]), cy: sy(sample[1]), r: 5,
+      fill: 'var(--viz-series-4)', stroke: 'var(--background)', 'stroke-width': 2
+    }));
+
+    const colors = ['var(--viz-series-2)', 'var(--viz-series-3)'];
+    currentBasis.forEach((p, i) => {
+      svg.appendChild(el('line', {
+        x1: cx, y1: cy, x2: sx(p[0]), y2: sy(p[1]),
+        stroke: colors[i], 'stroke-width': 3
+      }));
+      svg.appendChild(el('circle', { cx: sx(p[0]), cy: sy(p[1]), r: 4, fill: colors[i] }));
+      const label = el('text', {
+        x: sx(p[0]) + (p[0] >= 0 ? 8 : -8),
+        y: sy(p[1]) + (p[1] >= 0 ? -8 : 16),
+        fill: 'var(--foreground)', 'font-size': 12,
+        'text-anchor': p[0] >= 0 ? 'start' : 'end'
+      });
+      label.textContent = stages[step].labels[i];
+      svg.appendChild(label);
+    });
+  };
+
+  const updateChrome = () => {
+    title.textContent = stages[step].title;
+    count.textContent = `${step + 1} / 4`;
+    detail.textContent = stages[step].detail;
+    prev.disabled = step === 0;
+    next.disabled = step === 3;
+  };
+
+  const saveState = () => {
+    if (window.openai && window.openai.setWidgetState) {
+      window.openai.setWidgetState({
+        modelContent: { step, stage: stages[step].title },
+        privateContent: null
+      }).catch(() => {});
+    }
+  };
+
+  const go = newStep => {
+    const targetStep = Math.max(0, Math.min(3, newStep));
+    if (targetStep === step) return;
+    if (animation) cancelAnimationFrame(animation);
+    const fromM = currentM.slice();
+    const fromB = currentBasis.map(p => p.slice());
+    step = targetStep;
+    const toM = transforms[step];
+    const toB = basis[step];
+    updateChrome();
+    saveState();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start = performance.now();
+    const duration = reduce ? 0 : 480;
+    const frame = now => {
+      const raw = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
+      const t = 1 - Math.pow(1 - raw, 3);
+      currentM = fromM.map((v, i) => v + (toM[i] - v) * t);
+      currentBasis = fromB.map((p, i) => p.map((v, j) => v + (toB[i][j] - v) * t));
+      draw();
+      if (raw < 1) animation = requestAnimationFrame(frame);
+    };
+    animation = requestAnimationFrame(frame);
+  };
+
+  prev.addEventListener('click', () => go(step - 1));
+  next.addEventListener('click', () => go(step + 1));
+  window.addEventListener('openai:set_globals', event => {
+    const state = event.detail && event.detail.globals && event.detail.globals.widgetState;
+    const nextStep = state && state.modelContent && state.modelContent.step;
+    if (Number.isInteger(nextStep) && nextStep !== step) go(nextStep);
+  });
+  new ResizeObserver(draw).observe(root);
+  updateChrome();
+  draw();
+})();
+</script>

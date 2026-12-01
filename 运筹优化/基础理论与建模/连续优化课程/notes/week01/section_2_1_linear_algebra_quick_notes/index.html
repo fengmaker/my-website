@@ -1,0 +1,6176 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="cjs 的运筹优化作品集与学习笔记，收录求解器实现、实验数据和建模方法。">
+      
+      
+        <meta name="author" content="cjs">
+      
+      
+        <link rel="canonical" href="https://fengmaker.github.io/my-website/%E8%BF%90%E7%AD%B9%E4%BC%98%E5%8C%96/%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA%E4%B8%8E%E5%BB%BA%E6%A8%A1/%E8%BF%9E%E7%BB%AD%E4%BC%98%E5%8C%96%E8%AF%BE%E7%A8%8B/notes/week01/section_2_1_linear_algebra_quick_notes/">
+      
+      
+        <link rel="prev" href="../../../exercises/chapter01_exercises_solutions/">
+      
+      
+        <link rel="next" href="../section_2_1_norms/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+    
+    
+      
+        <title>线性代数速查 - cjs · 运筹优化</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#svd" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../../../../.." title="cjs · 运筹优化" class="md-header__button md-logo" aria-label="cjs · 运筹优化" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            cjs · 运筹优化
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              线性代数速查
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="deep-purple"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="deep-purple"  aria-label="跟随系统配色"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="跟随系统配色" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="分享" aria-label="分享" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fengmaker/my-website" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../../.." class="md-tabs__link">
+          
+  
+  
+    
+  
+  作品集
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../../../../../index/or_index/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  运筹优化
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../../../index/algorithm_introduction/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  算法笔记
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../../../%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  个人成长
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../../.." title="cjs · 运筹优化" class="md-nav__button md-logo" aria-label="cjs · 运筹优化" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    cjs · 运筹优化
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fengmaker/my-website" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../.." class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    作品集
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运筹优化
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    运筹优化
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学习地图
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    学习地图
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../index/or_index/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运筹优化知识库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E5%AD%A6%E4%B9%A0%E5%9C%B0%E5%9B%BE/%E7%B3%BB%E7%BB%9F%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统学习路线
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E5%AD%A6%E4%B9%A0%E5%9C%B0%E5%9B%BE/%E9%97%AE%E9%A2%98%E7%AE%97%E6%B3%95%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    问题—算法索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 · 基础理论与建模
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    01 · 基础理论与建模
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%8E%E5%AF%B9%E5%81%B6/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数学优化基础
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%93%E9%A2%98/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E5%9F%BA%E7%A1%80%E7%AC%94%E8%AE%B0/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性规划推导演练
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    连续优化课程
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2_4" id="__nav_2_2_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_2_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    连续优化课程
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../optimization_8week_learning_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    八周学习路线
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../week01_learning_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第一周学习计划
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_01-07_course_slides_overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    课程课件第 1–7 讲总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_1_1_optimization_overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最优化问题概述
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_1_2_sparse_optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    稀疏优化与 LASSO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_1_3_low_rank_matrix_completion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    低秩矩阵补全与 SVD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_1_4_deep_learning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    深度学习中的优化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_1_5_optimization_basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最优化的基本概念
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../exercises/chapter01_exercises_solutions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第一章习题详解
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性代数速查
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性代数速查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 核心问题：线性代数究竟在研究什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 先会读维度，再读公式
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 向量、线性组合与基：先搭起坐标语言
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 向量、线性组合与基：先搭起坐标语言">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 向量是“一组需要一起处理的数量”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 线性组合：用已有向量拼出新向量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 线性无关、张成与基
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 矩阵：知道每个基本方向怎样变，就知道全部输入怎样变
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 矩阵：知道每个基本方向怎样变，就知道全部输入怎样变">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 一个贯穿全文的生产例子
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 从列看：输出是矩阵各列的线性组合
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 从行看：每个输出是输入的加权和
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 “线性”意味着什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 矩阵乘法表示连续执行操作
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 内积、范数与转置：衡量关系，整理运算
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 内积、范数与转置：衡量关系，整理运算">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 内积：两个向量对应分量相乘再相加
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 范数：给向量选择一把尺子
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 转置：交换行与列，本身不等于撤销变换
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 逆、秩与方程组：变换有没有丢信息？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 逆、秩与方程组：变换有没有丢信息？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 逆矩阵表示“完整撤销”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 为什么有些变换无法撤销？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 秩、列空间与零空间
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-axb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 方程组 \(Ax=b\) 的结论如何串起来？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#65" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.5 行列式：方阵是否压塌体积
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 正交矩阵：不丢信息，也不改变欧氏几何
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. 正交矩阵：不丢信息，也不改变欧氏几何">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 列向量构成一套标准正交基
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 为什么逆恰好是转置？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 为什么长度、夹角、距离全部保持？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#74" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.4 数值例子：旋转与镜像
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#75" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.5 “保持长度”有明确的尺子
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 主动变换与被动换坐标：到底是向量动，还是坐标轴动？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. 主动变换与被动换坐标：到底是向量动，还是坐标轴动？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 主动变换：坐标轴固定，向量改变
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 被动变换：向量不动，改用一套新基
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 同一个线性变换，换基后矩阵也会变
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 投影与最小二乘：不能完全匹配时，找最近的可达输出
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. 投影与最小二乘：不能完全匹配时，找最近的可达输出">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 投影：留下某个方向上的分量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 最小二乘：在列空间里找最接近目标的位置
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3 一个只需要平均数的例子
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 特征值与对称矩阵：找出变换自己的关键方向
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. 特征值与对称矩阵：找出变换自己的关键方向">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 特征向量：变换后仍留在原来的直线上
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 实对称矩阵为什么特别好用？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#103" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.3 二次型、正定与半正定
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#104-ata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.4 为什么经常出现 \(A^TA\)？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#105" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.5 与优化中的曲率接上
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-svd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. SVD：一般矩阵也能找到输入与输出的关键方向
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11. SVD：一般矩阵也能找到输入与输出的关键方向">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#111-svd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.1 为什么还需要 SVD？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#112" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.2 奇异值具体描述什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#113" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.3 特征值与奇异值不要混淆
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#114" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.4 秩与矩阵范数全部接上了
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#115" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.5 低秩近似：保留最重要的输入—输出通道
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 条件数：可逆不等于容易准确地反推
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12. 条件数：可逆不等于容易准确地反推">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#121" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1 某个方向被压得很小，反推就会放大误差
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#122-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2 2 范数条件数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#123" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3 数学表达与实际计算各做什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. 本次对话中的疑惑与澄清
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="13. 本次对话中的疑惑与澄清">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-q" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        疑惑 1：是不是整个空间一起乘同一个 \(Q\)，几何关系就都保持？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        疑惑 2：逆矩阵到底是什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        疑惑 3：为什么正交矩阵的逆等于转置？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        疑惑 4：转置能不能一律理解成“反方向做一次”？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-q-qt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        疑惑 5：为什么向量旋转用 \(Q\)，坐标轴旋转却用 \(Q^T\)？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6svd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        疑惑 6：特征值、SVD、范数是三块无关的知识吗？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. 常见结论速查卡
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. 易错点与闭卷自测
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15. 易错点与闭卷自测">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#151" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15.1 优先排除的误解
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#152" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15.2 自测题
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        16. 一句话总结
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_2_1_norms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    向量与矩阵范数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_2_2_derivatives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    导数与自动微分
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../section_2_4_convex_sets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    凸集、超平面与半空间
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E7%A6%BB%E6%95%A3%E4%BC%98%E5%8C%96/Ch_01/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    图论与离散数学
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/0-1%E5%8F%98%E9%87%8F%E5%BB%BA%E6%A8%A1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数学建模技巧
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E8%BF%90%E7%AD%B9%E5%AD%A6%E5%9F%BA%E7%A1%80/Chapter3/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    经典运筹学
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 · 求解算法体系
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    02 · 求解算法体系
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E7%B2%BE%E7%A1%AE%E7%AE%97%E6%B3%95/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    精确算法
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E5%90%AF%E5%8F%91%E5%BC%8F%E4%B8%8E%E5%85%83%E5%90%AF%E5%8F%91%E5%BC%8F/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    启发式与元启发式
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E7%BA%A6%E6%9D%9F%E8%A7%84%E5%88%92/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    约束规划与 CP-SAT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7/SAA/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    随机优化方法
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../../%E7%BB%8F%E5%85%B8%E4%BC%98%E5%8C%96%E9%97%AE%E9%A2%98/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 · 经典优化问题
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    03 · 经典优化问题
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E8%B7%AF%E5%BE%84%E8%A7%84%E5%88%92/%E9%97%AE%E9%A2%98%E8%B0%B1%E7%B3%BB/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    路径与物流优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E8%B0%83%E5%BA%A6%E4%B8%8E%E7%94%9F%E4%BA%A7/JSP/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    调度与生产优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E5%BA%94%E7%94%A8%E5%BB%BA%E6%A8%A1/FAP/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    航空分配与排班
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E5%BA%94%E7%94%A8%E5%BB%BA%E6%A8%A1/Max_k_cut/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    图与网络优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E8%B0%83%E5%BA%A6%E4%B8%8E%E7%94%9F%E4%BA%A7/UnitCommitmentProblem/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    能源优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 · 求解器与实验
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    04 · 求解器与实验
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E5%85%AC%E5%BC%8F%E4%B8%8E%E4%BB%A3%E7%A0%81%E5%86%99%E4%BD%9C%E8%A7%84%E8%8C%83/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    公式、伪代码与代码写作规范
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E5%AE%9E%E9%AA%8C%E8%A7%84%E8%8C%83/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据集与实验规范
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95/Bucket_opt_SPP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dijkstra 桶优化：Dial 与 Radix Heap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E6%B1%82%E8%A7%A3%E5%99%A8%E5%AE%9E%E8%AE%AD/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    求解器实训
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E8%B7%AF%E5%BE%84%E8%A7%84%E5%88%92/VRPTW/%E7%A0%94%E7%A9%B6%E6%96%B9%E6%A1%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    纯 Python VRPTW 求解器开发方案
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E9%A1%B9%E7%9B%AE%E4%B8%8E%E5%AE%9E%E9%AA%8C%E5%A4%8D%E7%8E%B0/%E4%B8%93%E9%A2%98%E4%B8%8E%E5%AE%9E%E9%AA%8C%E8%AE%B0%E5%BD%95%E6%A8%A1%E6%9D%BF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    专题与实验记录模板
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 · 资料与练习
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_6" id="__nav_2_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    05 · 资料与练习
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%A0%87%E7%AD%BE%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    标签索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99%E4%B8%8E%E8%AE%B8%E5%8F%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考资料与许可
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%9C%AC%E5%9C%B0%E8%B5%84%E6%96%99%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    本地资料索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E5%AE%9A%E4%BB%B7%E5%BA%93%E5%AD%98%E7%A0%94%E7%A9%B6%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    定价、库存与不确定性
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%93%E9%A2%98/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%8E%E5%AF%B9%E5%81%B6%E9%9D%A2%E8%AF%95%E9%A2%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性规划与对偶四十题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E7%AB%9E%E8%B5%9B%E8%AE%AD%E7%BB%83/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    竞赛训练
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93/%E8%BF%90%E7%AD%B9%E4%BC%98%E5%8C%96%E7%AE%97%E6%B3%95%E5%B2%97%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    面试题库
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E8%BF%90%E7%AD%B9%E5%AD%A6%E5%9F%BA%E7%A1%80/Works/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学习与课程资料
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E5%85%B6%E4%BB%96%E4%B8%93%E9%A2%98/VRPmeetsNeurIPS/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交叉研究与趣味优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../%E8%A7%A3%E8%B0%9C/CPSAT_1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CP-SAT 解谜
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../../index/algorithm_introduction/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    算法笔记
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../../../%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    个人成长
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 核心问题：线性代数究竟在研究什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 先会读维度，再读公式
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 向量、线性组合与基：先搭起坐标语言
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 向量、线性组合与基：先搭起坐标语言">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 向量是“一组需要一起处理的数量”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 线性组合：用已有向量拼出新向量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 线性无关、张成与基
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 矩阵：知道每个基本方向怎样变，就知道全部输入怎样变
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 矩阵：知道每个基本方向怎样变，就知道全部输入怎样变">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 一个贯穿全文的生产例子
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 从列看：输出是矩阵各列的线性组合
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 从行看：每个输出是输入的加权和
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 “线性”意味着什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 矩阵乘法表示连续执行操作
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 内积、范数与转置：衡量关系，整理运算
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 内积、范数与转置：衡量关系，整理运算">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 内积：两个向量对应分量相乘再相加
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 范数：给向量选择一把尺子
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 转置：交换行与列，本身不等于撤销变换
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 逆、秩与方程组：变换有没有丢信息？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 逆、秩与方程组：变换有没有丢信息？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 逆矩阵表示“完整撤销”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 为什么有些变换无法撤销？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 秩、列空间与零空间
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-axb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 方程组 \(Ax=b\) 的结论如何串起来？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#65" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.5 行列式：方阵是否压塌体积
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 正交矩阵：不丢信息，也不改变欧氏几何
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. 正交矩阵：不丢信息，也不改变欧氏几何">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 列向量构成一套标准正交基
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 为什么逆恰好是转置？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 为什么长度、夹角、距离全部保持？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#74" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.4 数值例子：旋转与镜像
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#75" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.5 “保持长度”有明确的尺子
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 主动变换与被动换坐标：到底是向量动，还是坐标轴动？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. 主动变换与被动换坐标：到底是向量动，还是坐标轴动？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 主动变换：坐标轴固定，向量改变
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 被动变换：向量不动，改用一套新基
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 同一个线性变换，换基后矩阵也会变
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 投影与最小二乘：不能完全匹配时，找最近的可达输出
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. 投影与最小二乘：不能完全匹配时，找最近的可达输出">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 投影：留下某个方向上的分量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 最小二乘：在列空间里找最接近目标的位置
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3 一个只需要平均数的例子
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 特征值与对称矩阵：找出变换自己的关键方向
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. 特征值与对称矩阵：找出变换自己的关键方向">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 特征向量：变换后仍留在原来的直线上
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 实对称矩阵为什么特别好用？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#103" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.3 二次型、正定与半正定
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#104-ata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.4 为什么经常出现 \(A^TA\)？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#105" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.5 与优化中的曲率接上
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-svd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. SVD：一般矩阵也能找到输入与输出的关键方向
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11. SVD：一般矩阵也能找到输入与输出的关键方向">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#111-svd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.1 为什么还需要 SVD？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#112" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.2 奇异值具体描述什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#113" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.3 特征值与奇异值不要混淆
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#114" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.4 秩与矩阵范数全部接上了
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#115" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.5 低秩近似：保留最重要的输入—输出通道
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 条件数：可逆不等于容易准确地反推
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12. 条件数：可逆不等于容易准确地反推">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#121" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1 某个方向被压得很小，反推就会放大误差
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#122-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2 2 范数条件数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#123" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3 数学表达与实际计算各做什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. 本次对话中的疑惑与澄清
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="13. 本次对话中的疑惑与澄清">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-q" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        疑惑 1：是不是整个空间一起乘同一个 \(Q\)，几何关系就都保持？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        疑惑 2：逆矩阵到底是什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        疑惑 3：为什么正交矩阵的逆等于转置？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        疑惑 4：转置能不能一律理解成“反方向做一次”？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-q-qt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        疑惑 5：为什么向量旋转用 \(Q\)，坐标轴旋转却用 \(Q^T\)？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6svd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        疑惑 6：特征值、SVD、范数是三块无关的知识吗？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. 常见结论速查卡
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. 易错点与闭卷自测
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15. 易错点与闭卷自测">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#151" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15.1 优先排除的误解
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#152" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15.2 自测题
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        16. 一句话总结
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+
+  <nav class="md-path" aria-label="导航栏" >
+    <ol class="md-path__list">
+      
+      
+        
+  
+  
+    
+    
+      
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../../../../index/or_index/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    运筹优化
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    01 · 基础理论与建模
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    连续优化课程
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%A0%87%E7%AD%BE%E7%B4%A2%E5%BC%95/#tag:凸优化" class="md-tag">凸优化</a>
+      
+    
+      
+      
+      
+      
+        <a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%A0%87%E7%AD%BE%E7%B4%A2%E5%BC%95/#tag:连续优化" class="md-tag">连续优化</a>
+      
+    
+  </nav>
+
+
+  
+    <a href="https://github.com/fengmaker/my-website/edit/main/docs/运筹优化/基础理论与建模/连续优化课程/notes/week01/section_2_1_linear_algebra_quick_notes.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/fengmaker/my-website/raw/main/docs/运筹优化/基础理论与建模/连续优化课程/notes/week01/section_2_1_linear_algebra_quick_notes.md" title="查看本页的源代码" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
+    </a>
+  
+
+
+<h1 id="svd">线性代数快速笔记：从向量与矩阵，到正交变换、特征值和 SVD<a class="headerlink" href="#svd" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>整理自 最优化的本地资料。文中本地原件的工作区位置见<a href="../../../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%9C%AC%E5%9C%B0%E8%B5%84%E6%96%99%E7%B4%A2%E5%BC%95/">本地资料索引</a>。</p>
+<p>来源：本次关于“正交变换、逆矩阵与转置”的对话，以及有限维实线性代数的基础结论；配套衔接 <a href="../section_2_1_norms/">§2.1 范数笔记</a>。
+学习状态：已整理直觉、常用结论与数值例子；待闭卷自测检验掌握情况。
+整理日期：2026-10-17。本文是基础补充笔记，不对应教材中一个新增的小节。</p>
+</blockquote>
+<h2 id="1">1. 核心问题：线性代数究竟在研究什么？<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p>先想一个工厂：你决定各种产品生产多少，工厂据此消耗资源。线性代数帮你回答：</p>
+<table>
+<thead>
+<tr>
+<th>现实问题</th>
+<th>线性代数中的对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>各产品分别生产多少？</td>
+<td>向量：把多个数量放在一起</td>
+</tr>
+<tr>
+<td>生产方案会消耗多少资源？</td>
+<td>矩阵：把输入数量变成输出数量</td>
+</tr>
+<tr>
+<td>能否根据资源消耗反推生产方案？</td>
+<td>方程组、秩、逆矩阵</td>
+</tr>
+<tr>
+<td>两个方案相差多远？</td>
+<td>范数、内积</td>
+</tr>
+<tr>
+<td>换一套坐标轴，描述会怎样变化？</td>
+<td>基、坐标变换、正交矩阵</td>
+</tr>
+<tr>
+<td>观测含误差，怎样找最合适的方案？</td>
+<td>投影、最小二乘</td>
+</tr>
+<tr>
+<td>哪些方向最容易被放大或压缩？</td>
+<td>特征值、奇异值、矩阵分解</td>
+</tr>
+<tr>
+<td>微小误差会不会导致结果大变？</td>
+<td>条件数</td>
+</tr>
+</tbody>
+</table>
+<p>把下面这条线记住，后面的知识就有了位置：</p>
+<p><strong>向量表示数量 → 线性组合组织数量 → 矩阵描述变换 → 秩判断信息是否丢失 → 逆矩阵撤销变换 → 正交变换保持欧氏几何 → 分解找出关键方向。</strong></p>
+<p>本文中的几何结论默认使用实数空间和欧氏内积。工厂例子用于解释各对象的作用；几何角度和长度是在选定坐标与尺度后计算的。</p>
+<h2 id="2">2. 先会读维度，再读公式<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<p>下表是全文的主要符号；个别例子会明确指定较小的维度。</p>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>维度或类型</th>
+<th>现实含义与作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(n,m\)</span></td>
+<td>正整数</td>
+<td>输入数量、输出数量</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x\)</span></td>
+<td><span class="arithmatex">\(\mathbb R^n\)</span> 中的列向量</td>
+<td>输入，例如各产品产量</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(y,b\)</span></td>
+<td><span class="arithmatex">\(\mathbb R^m\)</span> 中的列向量</td>
+<td>实际输出、希望达到的输出</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(c\)</span></td>
+<td><span class="arithmatex">\(\mathbb R^n\)</span> 中的列向量</td>
+<td>各产品的单位利润或成本</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(A\)</span></td>
+<td><span class="arithmatex">\(\mathbb R^{m\times n}\)</span> 中的矩阵</td>
+<td>将 <span class="arithmatex">\(n\)</span> 维输入变成 <span class="arithmatex">\(m\)</span> 维输出的规则</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(a_j\)</span></td>
+<td><span class="arithmatex">\(\mathbb R^m\)</span> 中的列向量</td>
+<td><span class="arithmatex">\(A\)</span> 的第 <span class="arithmatex">\(j\)</span> 列，表示第 <span class="arithmatex">\(j\)</span> 种单位输入的输出</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\alpha,\beta\)</span></td>
+<td>实数标量</td>
+<td>数量的倍数或组合权重</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(A^T\)</span></td>
+<td><span class="arithmatex">\(n\times m\)</span> 矩阵</td>
+<td><span class="arithmatex">\(A\)</span> 的转置，交换行与列</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(I_n\)</span></td>
+<td><span class="arithmatex">\(n\times n\)</span> 矩阵</td>
+<td>单位矩阵，保持输入不变</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(A^{-1}\)</span></td>
+<td><span class="arithmatex">\(n\times n\)</span> 矩阵，仅对可逆方阵使用</td>
+<td>撤销 <span class="arithmatex">\(A\)</span> 的作用</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(Q\)</span></td>
+<td><span class="arithmatex">\(n\times n\)</span> 正交矩阵</td>
+<td>旋转、镜像或二者的组合</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(r\)</span></td>
+<td>非负整数</td>
+<td>矩阵的秩，独立输出方向的数量</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(M\)</span></td>
+<td><span class="arithmatex">\(n\times n\)</span> 实对称矩阵</td>
+<td>用于描述二次型、方向权重或曲率</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\lambda_i\)</span></td>
+<td>对称矩阵情形为实数</td>
+<td>特征方向上的带符号伸缩倍数</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(U,V,\Sigma\)</span></td>
+<td>分别为 <span class="arithmatex">\(m\times m,n\times n,m\times n\)</span></td>
+<td>SVD 中的输出方向、输入方向与伸缩矩阵</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\sigma_i\)</span></td>
+<td>非负实数</td>
+<td>奇异值，关键方向上的长度放大倍数</td>
+</tr>
+</tbody>
+</table>
+<p>例如，看到 <span class="arithmatex">\(Ax=b\)</span>，先检查：</p>
+<div class="arithmatex">\[
+\underbrace{A}_{m\times n}
+\underbrace{x}_{n\times1}
+=
+\underbrace{b}_{m\times1}.
+\]</div>
+<p><strong>矩阵乘法中，里面的维度必须一致，外面的维度决定结果大小。</strong> 向量默认写成列向量；上标 <span class="arithmatex">\(T\)</span> 表示转置，不是乘方。</p>
+<h2 id="3">3. 向量、线性组合与基：先搭起坐标语言<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<h3 id="31">3.1 向量是“一组需要一起处理的数量”<a class="headerlink" href="#31" title="Permanent link">&para;</a></h3>
+<p>生产两种产品时，令</p>
+<div class="arithmatex">\[
+x=\begin{bmatrix}3\\2\end{bmatrix}\in\mathbb R^2.
+\]</div>
+<p>现实含义是产品 1 生产 3 单位、产品 2 生产 2 单位。几何上，可以把它画成从原点指向点 <span class="arithmatex">\((3,2)\)</span> 的箭头。</p>
+<p>箭头是帮助理解的表示方法。产量、温度、成本等数据向量也可以使用线性代数，并不要求它们真是一根物理箭头。</p>
+<p>向量相加是对应数量相加；乘以标量是同时按同一倍数调整所有分量。例如：</p>
+<div class="arithmatex">\[
+\begin{bmatrix}3\\2\end{bmatrix}
++\begin{bmatrix}1\\4\end{bmatrix}
+=\begin{bmatrix}4\\6\end{bmatrix},
+\qquad
+2\begin{bmatrix}3\\2\end{bmatrix}
+=\begin{bmatrix}6\\4\end{bmatrix}.
+\]</div>
+<h3 id="32">3.2 线性组合：用已有向量拼出新向量<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
+<p>对同维向量 <span class="arithmatex">\(u,v\)</span>，表达式 <span class="arithmatex">\(\alpha u+\beta v\)</span> 称为线性组合。</p>
+<p>二维标准基是两个单位方向：</p>
+<div class="arithmatex">\[
+e_1=\begin{bmatrix}1\\0\end{bmatrix},
+\qquad
+e_2=\begin{bmatrix}0\\1\end{bmatrix}.
+\]</div>
+<p>任何二维向量都可以写成它们的组合。例如：</p>
+<div class="arithmatex">\[
+\begin{bmatrix}3\\2\end{bmatrix}=3e_1+2e_2.
+\]</div>
+<p>坐标 <span class="arithmatex">\((3,2)\)</span> 的意思，就是沿第一个基方向取 3 份，沿第二个基方向取 2 份。</p>
+<h3 id="33">3.3 线性无关、张成与基<a class="headerlink" href="#33" title="Permanent link">&para;</a></h3>
+<p><strong>张成空间</strong>是给定向量的所有线性组合构成的集合。一个非零向量张成一条过原点的直线；两个不共线的二维向量张成整个二维平面。</p>
+<p><strong>线性无关</strong>表示没有多余的向量。严格地说，若若干向量的线性组合等于零，只能通过把全部系数都取零来实现，它们就线性无关。</p>
+<p>例如 <span class="arithmatex">\((1,1)^T\)</span> 与 <span class="arithmatex">\((2,2)^T\)</span> 线性相关，因为后者是前者的 2 倍。它们看起来有两个向量，却只能提供一个独立方向。</p>
+<p><strong>基</strong>是一组既能张成整个空间、又线性无关的向量。在 <span class="arithmatex">\(\mathbb R^n\)</span> 中，一组基恰好有 <span class="arithmatex">\(n\)</span> 个向量。</p>
+<p><strong>坐标依赖于基。</strong> 同一个几何向量，换一组基之后，坐标数字通常会变。第 8 节会把这件事与正交矩阵联系起来。</p>
+<h2 id="4">4. 矩阵：知道每个基本方向怎样变，就知道全部输入怎样变<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<h3 id="41">4.1 一个贯穿全文的生产例子<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
+<p>设两种产品分别消耗两类资源，单位消耗为</p>
+<div class="arithmatex">\[
+A=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}\in\mathbb R^{2\times2}.
+\]</div>
+<p>每一列对应一种产品，每一行对应一种资源。于是：</p>
+<div class="arithmatex">\[
+Ax
+=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}
+\begin{bmatrix}3\\2\end{bmatrix}
+=\begin{bmatrix}8\\7\end{bmatrix}.
+\]</div>
+<p>生产方案 <span class="arithmatex">\((3,2)^T\)</span> 会消耗资源 1 共 8 单位、资源 2 共 7 单位。</p>
+<h3 id="42">4.2 从列看：输出是矩阵各列的线性组合<a class="headerlink" href="#42" title="Permanent link">&para;</a></h3>
+<p>如果 <span class="arithmatex">\(A=[a_1\ \cdots\ a_n]\)</span>，那么</p>
+<div class="arithmatex">\[
+\boxed{Ax=x_1a_1+\cdots+x_na_n.}
+\]</div>
+<p>例如工厂的总资源消耗为</p>
+<div class="arithmatex">\[
+3\begin{bmatrix}2\\1\end{bmatrix}
++2\begin{bmatrix}1\\2\end{bmatrix}
+=\begin{bmatrix}8\\7\end{bmatrix}.
+\]</div>
+<p>特别地，<span class="arithmatex">\(Ae_j=a_j\)</span>：矩阵的第 <span class="arithmatex">\(j\)</span> 列，就是第 <span class="arithmatex">\(j\)</span> 个标准基向量变换后的结果。这里 <span class="arithmatex">\(e_j\in\mathbb R^n\)</span> 仅第 <span class="arithmatex">\(j\)</span> 个分量为 1，其余为 0。</p>
+<h3 id="43">4.3 从行看：每个输出是输入的加权和<a class="headerlink" href="#43" title="Permanent link">&para;</a></h3>
+<p>第一行给出资源 1 的消耗 <span class="arithmatex">\(2x_1+x_2\)</span>；第二行给出资源 2 的消耗 <span class="arithmatex">\(x_1+2x_2\)</span>。</p>
+<p>因此，矩阵的两种读法各有用途：<strong>列告诉你基本输入如何变；行告诉你每个输出如何算。</strong></p>
+<h3 id="44">4.4 “线性”意味着什么？<a class="headerlink" href="#44" title="Permanent link">&para;</a></h3>
+<p>矩阵变换满足</p>
+<div class="arithmatex">\[
+A(\alpha u+\beta v)=\alpha Au+\beta Av.
+\]</div>
+<p>先组合输入再变换，与先分别变换再组合，结果相同。特别地，<span class="arithmatex">\(A0=0\)</span>：线性变换把原点留在原点。</p>
+<p><span class="arithmatex">\(Ax+b\)</span> 称为仿射变换；其中 <span class="arithmatex">\(b\in\mathbb R^m\)</span> 表示额外平移。只有 <span class="arithmatex">\(b=0\)</span> 时，它才是线性变换。</p>
+<h3 id="45">4.5 矩阵乘法表示连续执行操作<a class="headerlink" href="#45" title="Permanent link">&para;</a></h3>
+<p>若 <span class="arithmatex">\(B\in\mathbb R^{n\times p}\)</span>，其中 <span class="arithmatex">\(p\)</span> 是输入维度，那么</p>
+<div class="arithmatex">\[
+(AB)x=A(Bx),\qquad x\in\mathbb R^p.
+\]</div>
+<p><strong>先执行右边的 <span class="arithmatex">\(B\)</span>，再执行左边的 <span class="arithmatex">\(A\)</span>。</strong> 一般不能交换顺序。</p>
+<p>例如，令</p>
+<div class="arithmatex">\[
+D=\begin{bmatrix}2&amp;0\\0&amp;3\end{bmatrix},
+\qquad
+Q=\begin{bmatrix}0&amp;-1\\1&amp;0\end{bmatrix}.
+\]</div>
+<p><span class="arithmatex">\(D\)</span> 沿两条坐标轴分别伸缩，<span class="arithmatex">\(Q\)</span> 逆时针旋转 <span class="arithmatex">\(90^\circ\)</span>。对 <span class="arithmatex">\(e_1=(1,0)^T\)</span>：</p>
+<div class="arithmatex">\[
+QDe_1=\begin{bmatrix}0\\2\end{bmatrix},
+\qquad
+DQe_1=\begin{bmatrix}0\\3\end{bmatrix}.
+\]</div>
+<p>先伸缩再旋转，与先旋转再伸缩，结果不同，所以 <span class="arithmatex">\(QD\ne DQ\)</span>。</p>
+<h2 id="5">5. 内积、范数与转置：衡量关系，整理运算<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 内积：两个向量对应分量相乘再相加<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<p>对 <span class="arithmatex">\(u,v\in\mathbb R^n\)</span>，欧氏内积是一个标量：</p>
+<div class="arithmatex">\[
+u^Tv=\sum_{i=1}^n u_iv_i.
+\]</div>
+<p>现实例子：若 <span class="arithmatex">\(c=(40,30)^T\)</span> 是单位利润，<span class="arithmatex">\(x=(3,2)^T\)</span> 是产量，则</p>
+<div class="arithmatex">\[
+c^Tx=40\times3+30\times2=180.
+\]</div>
+<p>同一个计算形式，既可以表示利润加总，也可以在欧氏几何中刻画方向关系。</p>
+<p>对两个非零向量，夹角 <span class="arithmatex">\(\theta\)</span> 满足</p>
+<div class="arithmatex">\[
+u^Tv=\|u\|_2\|v\|_2\cos\theta.
+\]</div>
+<p>因此内积为零表示垂直；为正表示夹角小于 <span class="arithmatex">\(90^\circ\)</span>；为负表示夹角大于 <span class="arithmatex">\(90^\circ\)</span>。零向量与所有向量的内积都为零，但它没有确定的方向或夹角。</p>
+<h3 id="52">5.2 范数：给向量选择一把尺子<a class="headerlink" href="#52" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[
+\|x\|_2=\sqrt{x^Tx},\qquad
+\|x\|_1=\sum_i|x_i|,\qquad
+\|x\|_\infty=\max_i|x_i|.
+\]</div>
+<p>对 <span class="arithmatex">\(x=(3,4)^T\)</span>，三把尺子给出 <span class="arithmatex">\(5,7,4\)</span>。普通几何中的长度默认指 <span class="arithmatex">\(\|x\|_2\)</span>，两点间的欧氏距离为 <span class="arithmatex">\(\|u-v\|_2\)</span>。</p>
+<p>常用估计是柯西不等式：</p>
+<div class="arithmatex">\[
+|u^Tv|\le\|u\|_2\|v\|_2.
+\]</div>
+<p>等号成立当且仅当两向量线性相关；当它们都非零时，就是方向相同或相反。</p>
+<h3 id="53">5.3 转置：交换行与列，本身不等于撤销变换<a class="headerlink" href="#53" title="Permanent link">&para;</a></h3>
+<p>例如：</p>
+<div class="arithmatex">\[
+\begin{bmatrix}1&amp;2&amp;3\\4&amp;5&amp;6\end{bmatrix}^{T}
+=\begin{bmatrix}1&amp;4\\2&amp;5\\3&amp;6\end{bmatrix}.
+\]</div>
+<p>常用规则是</p>
+<div class="arithmatex">\[
+(A^T)^T=A,\qquad
+(A+B)^T=A^T+B^T,\qquad
+\boxed{(AB)^T=B^TA^T}.
+\]</div>
+<p>加法要求同型，乘法要求维度匹配。乘积转置时，顺序必须反过来。</p>
+<p>转置还可以把输出端的加权计算转回输入端。令 <span class="arithmatex">\(w\in\mathbb R^m\)</span> 为各输出的权重，则</p>
+<div class="arithmatex">\[
+\boxed{w^T(Ax)=(A^Tw)^Tx.}
+\]</div>
+<p>先算资源消耗再按资源单价计费，与先计算各产品的单位资源成本再乘产量，总费用相同。<span class="arithmatex">\(A^Tw\in\mathbb R^n\)</span> 就是转换后的产品单位成本。</p>
+<p>这帮助理解：转置与内积中的角色交换有关；只有满足特殊条件时，转置才恰好等于逆矩阵。</p>
+<h2 id="6">6. 逆、秩与方程组：变换有没有丢信息？<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<h3 id="61">6.1 逆矩阵表示“完整撤销”<a class="headerlink" href="#61" title="Permanent link">&para;</a></h3>
+<p>单位矩阵 <span class="arithmatex">\(I_n\)</span> 的对角线为 1，其余为 0，满足 <span class="arithmatex">\(I_nx=x\)</span>。可逆方阵 <span class="arithmatex">\(A\)</span> 的逆满足</p>
+<div class="arithmatex">\[
+\boxed{A^{-1}A=AA^{-1}=I_n.}
+\]</div>
+<p>若 <span class="arithmatex">\(y=Ax\)</span>，则 <span class="arithmatex">\(x=A^{-1}y\)</span>。这里“撤销”要求对所有输入都能恢复，不能只对某一个向量碰巧恢复。</p>
+<p>回到本次对话的例子：</p>
+<div class="arithmatex">\[
+D=\begin{bmatrix}2&amp;0\\0&amp;3\end{bmatrix},
+\qquad
+D^{-1}=\begin{bmatrix}1/2&amp;0\\0&amp;1/3\end{bmatrix}.
+\]</div>
+<div class="arithmatex">\[
+\begin{bmatrix}1\\1\end{bmatrix}
+\xrightarrow{D}
+\begin{bmatrix}2\\3\end{bmatrix}
+\xrightarrow{D^{-1}}
+\begin{bmatrix}1\\1\end{bmatrix}.
+\]</div>
+<p>对前面的工厂矩阵：</p>
+<div class="arithmatex">\[
+A^{-1}=\frac13\begin{bmatrix}2&amp;-1\\-1&amp;2\end{bmatrix},
+\qquad
+A^{-1}\begin{bmatrix}8\\7\end{bmatrix}
+=\begin{bmatrix}3\\2\end{bmatrix}.
+\]</div>
+<p><strong>一般矩阵求逆不是把每个元素取倒数。</strong> 对角矩阵的特殊形式容易造成这个误解。</p>
+<h3 id="62">6.2 为什么有些变换无法撤销？<a class="headerlink" href="#62" title="Permanent link">&para;</a></h3>
+<p>考虑另一个矩阵</p>
+<div class="arithmatex">\[
+H=\begin{bmatrix}1&amp;1\\2&amp;2\end{bmatrix}.
+\]</div>
+<p>它把不同输入 <span class="arithmatex">\((1,0)^T\)</span> 和 <span class="arithmatex">\((0,1)^T\)</span> 都变成 <span class="arithmatex">\((1,2)^T\)</span>。收到这个输出时，你无法判断原来是哪一个输入。</p>
+<p>更具体地，</p>
+<div class="arithmatex">\[
+Hx=\begin{bmatrix}x_1+x_2\\2(x_1+x_2)\end{bmatrix}.
+\]</div>
+<p>它只保留了 <span class="arithmatex">\(x_1+x_2\)</span>，丢掉了区分两个分量的信息。任何算法都不能仅凭这个输出唯一恢复全部原输入。</p>
+<h3 id="63">6.3 秩、列空间与零空间<a class="headerlink" href="#63" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>列空间</strong> <span class="arithmatex">\(\operatorname{Col}(A)\subseteq\mathbb R^m\)</span>：所有可能输出 <span class="arithmatex">\(Ax\)</span> 的集合，即各列张成的空间。</li>
+<li><strong>秩</strong> <span class="arithmatex">\(r=\operatorname{rank}(A)\)</span>：列空间的维数，也等于独立列的最大数量和独立行的最大数量。</li>
+<li><strong>零空间</strong> <span class="arithmatex">\(\operatorname{Null}(A)\subseteq\mathbb R^n\)</span>：满足 <span class="arithmatex">\(Az=0\)</span> 的全部输入 <span class="arithmatex">\(z\)</span>，即被完全抹掉的输入变化。</li>
+</ul>
+<p>它们满足</p>
+<div class="arithmatex">\[
+\boxed{\operatorname{rank}(A)+\dim\operatorname{Null}(A)=n.}
+\]</div>
+<p>对上述 <span class="arithmatex">\(H\)</span>，秩是 1，零空间是 <span class="arithmatex">\((1,-1)^T\)</span> 的全部倍数。给任何输入加上这种变化，输出都不变。</p>
+<p>这里“秩表示信息数量”是直觉说法；准确含义是<strong>独立输出方向的数量</strong>，不是字节数。</p>
+<h3 id="64-axb">6.4 方程组 <span class="arithmatex">\(Ax=b\)</span> 的结论如何串起来？<a class="headerlink" href="#64-axb" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>准确条件</th>
+<th>直觉</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>是否有解？</td>
+<td><span class="arithmatex">\(b\in\operatorname{Col}(A)\)</span></td>
+<td>目标输出是否可以由各列拼出来</td>
+</tr>
+<tr>
+<td>有解时是否唯一？</td>
+<td><span class="arithmatex">\(\operatorname{Null}(A)=\{0\}\)</span>，即秩为 <span class="arithmatex">\(n\)</span></td>
+<td>是否存在不改变输出的输入变化</td>
+</tr>
+<tr>
+<td>方阵何时可逆？</td>
+<td><span class="arithmatex">\(\operatorname{rank}(A)=n\)</span></td>
+<td>没有丢失输入方向，也能覆盖整个输出空间</td>
+</tr>
+</tbody>
+</table>
+<p>若 <span class="arithmatex">\(x_0\)</span> 是一个解，所有解都具有形式</p>
+<div class="arithmatex">\[
+x=x_0+z,\qquad z\in\operatorname{Null}(A).
+\]</div>
+<p>方程多不保证有解，方程数等于未知数也不保证唯一解。决定性因素是独立性与目标是否可达。</p>
+<p>非方阵没有这里定义的双侧逆矩阵，但满列秩矩阵仍然可以从可达输出中唯一恢复输入。</p>
+<h3 id="65">6.5 行列式：方阵是否压塌体积<a class="headerlink" href="#65" title="Permanent link">&para;</a></h3>
+<p>对二维方阵，</p>
+<div class="arithmatex">\[
+\det\begin{bmatrix}a&amp;b\\c&amp;d\end{bmatrix}=ad-bc,
+\]</div>
+<p>其中 <span class="arithmatex">\(a,b,c,d\)</span> 是四个实数元素。<span class="arithmatex">\(|\det(A)|\)</span> 表示面积放大倍数；高维时对应体积放大倍数。行列式的正负记录定向是否反转。</p>
+<p>对方阵有</p>
+<div class="arithmatex">\[
+\boxed{\det(A)\ne0\iff A\text{ 可逆}.}
+\]</div>
+<p>行列式为零表示至少一个方向被压塌。它能判断是否可逆，但不能单独衡量数值计算是否稳定。</p>
+<h2 id="7">7. 正交矩阵：不丢信息，也不改变欧氏几何<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<h3 id="71">7.1 列向量构成一套标准正交基<a class="headerlink" href="#71" title="Permanent link">&para;</a></h3>
+<p>方阵 <span class="arithmatex">\(Q=[q_1\ \cdots\ q_n]\)</span> 的每列 <span class="arithmatex">\(q_i\in\mathbb R^n\)</span>。若这些列向量长度都是 1、不同列互相垂直，则</p>
+<div class="arithmatex">\[
+q_i^Tq_j=
+\begin{cases}
+1,&amp;i=j,\\
+0,&amp;i\ne j.
+\end{cases}
+\]</div>
+<p>把这些内积排成矩阵，恰好得到</p>
+<div class="arithmatex">\[
+\boxed{Q^TQ=I_n.}
+\]</div>
+<p>这样的方阵称为正交矩阵。只要求每列长度为 1 不够，还必须两两垂直。</p>
+<h3 id="72">7.2 为什么逆恰好是转置？<a class="headerlink" href="#72" title="Permanent link">&para;</a></h3>
+<p>因为 <span class="arithmatex">\(Q^TQ=I_n\)</span>，各列线性无关；又因为 <span class="arithmatex">\(Q\)</span> 是 <span class="arithmatex">\(n\times n\)</span> 方阵，所以它可逆。于是</p>
+<div class="arithmatex">\[
+Q^TQ=I_n
+\quad\Longrightarrow\quad
+Q^T=Q^{-1}.
+\]</div>
+<p>因此也有 <span class="arithmatex">\(QQ^T=I_n\)</span>。</p>
+<p>这补上了原解释中一个容易跳过的环节：<strong>先说明这个方阵可逆，再把转置认作它的逆。</strong> 在 <span class="arithmatex">\(Q^TQ\)</span> 中，是 <span class="arithmatex">\(Q^T\)</span> 左乘 <span class="arithmatex">\(Q\)</span>，而不是“左乘 <span class="arithmatex">\(Q\)</span>”。</p>
+<h3 id="73">7.3 为什么长度、夹角、距离全部保持？<a class="headerlink" href="#73" title="Permanent link">&para;</a></h3>
+<p>对任意 <span class="arithmatex">\(u,v\in\mathbb R^n\)</span>，</p>
+<div class="arithmatex">\[
+\boxed{(Qu)^T(Qv)=u^TQ^TQv=u^Tv.}
+\]</div>
+<p>这是最核心的关系：内积保持不变。它同时带来</p>
+<div class="arithmatex">\[
+\|Qu\|_2=\|u\|_2,
+\qquad
+\|Qu-Qv\|_2=\|u-v\|_2.
+\]</div>
+<p>再结合夹角公式，两个非零向量之间的夹角也不变。</p>
+<p>这里必须把所有向量乘以<strong>同一个</strong> <span class="arithmatex">\(Q\)</span>；如果分别施加不同变换，两向量之间的关系通常会改变。</p>
+<p>正交变换可以旋转、镜像或组合这些操作，原点固定，不会拉伸或压缩欧氏长度。</p>
+<h3 id="74">7.4 数值例子：旋转与镜像<a class="headerlink" href="#74" title="Permanent link">&para;</a></h3>
+<p>逆时针旋转 <span class="arithmatex">\(90^\circ\)</span>：</p>
+<div class="arithmatex">\[
+Q=\begin{bmatrix}0&amp;-1\\1&amp;0\end{bmatrix},
+\qquad
+Q^T=\begin{bmatrix}0&amp;1\\-1&amp;0\end{bmatrix}.
+\]</div>
+<div class="arithmatex">\[
+\begin{bmatrix}2\\1\end{bmatrix}
+\xrightarrow{Q}
+\begin{bmatrix}-1\\2\end{bmatrix}
+\xrightarrow{Q^T}
+\begin{bmatrix}2\\1\end{bmatrix}.
+\]</div>
+<p>两次旋转方向相反，长度始终是 <span class="arithmatex">\(\sqrt5\)</span>。</p>
+<p>关于水平轴镜像的矩阵是</p>
+<div class="arithmatex">\[
+R=\begin{bmatrix}1&amp;0\\0&amp;-1\end{bmatrix}.
+\]</div>
+<p><span class="arithmatex">\(R(2,1)^T=(2,-1)^T\)</span>，再镜像一次就恢复。因此 <span class="arithmatex">\(R^{-1}=R^T=R\)</span>。</p>
+<h3 id="75">7.5 “保持长度”有明确的尺子<a class="headerlink" href="#75" title="Permanent link">&para;</a></h3>
+<p>正交变换保证保持 <span class="arithmatex">\(\ell_2\)</span> 范数，不保证保持 <span class="arithmatex">\(\ell_1\)</span> 或 <span class="arithmatex">\(\ell_\infty\)</span> 范数。</p>
+<p>例如把 <span class="arithmatex">\((1,0)^T\)</span> 旋转 <span class="arithmatex">\(45^\circ\)</span>，得到 <span class="arithmatex">\((1/\sqrt2,1/\sqrt2)^T\)</span>。其 <span class="arithmatex">\(\ell_2\)</span> 长度仍为 1，<span class="arithmatex">\(\ell_1\)</span> 长度却从 1 变成 <span class="arithmatex">\(\sqrt2\)</span>。</p>
+<p>另外，若 <span class="arithmatex">\(L\in\mathbb R^{m\times k}\)</span> 只有标准正交列，且 <span class="arithmatex">\(k&lt;m\)</span>，则 <span class="arithmatex">\(L^TL=I_k\)</span>，但 <span class="arithmatex">\(LL^T\ne I_m\)</span>。它不是本节定义的正交方阵；第 9 节会说明 <span class="arithmatex">\(LL^T\)</span> 是什么。</p>
+<h2 id="8">8. 主动变换与被动换坐标：到底是向量动，还是坐标轴动？<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<h3 id="81">8.1 主动变换：坐标轴固定，向量改变<a class="headerlink" href="#81" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[
+x\longmapsto Qx.
+\]</div>
+<p>例如 <span class="arithmatex">\(x=(2,1)^T\)</span> 被上述 <span class="arithmatex">\(Q\)</span> 旋转为 <span class="arithmatex">\((-1,2)^T\)</span>。这是空间中的向量真的变了。</p>
+<h3 id="82">8.2 被动变换：向量不动，改用一套新基<a class="headerlink" href="#82" title="Permanent link">&para;</a></h3>
+<p>把 <span class="arithmatex">\(Q\)</span> 的列 <span class="arithmatex">\(q_1,\ldots,q_n\)</span> 作为新坐标轴。令 <span class="arithmatex">\(z\in\mathbb R^n\)</span> 表示同一个几何向量在新基下的坐标。</p>
+<p>“沿新轴取 <span class="arithmatex">\(z_i\)</span> 份再拼起来”意味着</p>
+<div class="arithmatex">\[
+x=z_1q_1+\cdots+z_nq_n=Qz.
+\]</div>
+<p>所以</p>
+<div class="arithmatex">\[
+\boxed{z=Q^{-1}x=Q^Tx.}
+\]</div>
+<p>对于旋转 <span class="arithmatex">\(90^\circ\)</span> 的新轴，</p>
+<div class="arithmatex">\[
+q_1=\begin{bmatrix}0\\1\end{bmatrix},
+\qquad
+q_2=\begin{bmatrix}-1\\0\end{bmatrix}.
+\]</div>
+<p>固定向量 <span class="arithmatex">\(x=(2,1)^T\)</span> 的新坐标为</p>
+<div class="arithmatex">\[
+z=Q^Tx=\begin{bmatrix}1\\-2\end{bmatrix}.
+\]</div>
+<p>检查：<span class="arithmatex">\(1q_1-2q_2=(2,1)^T\)</span>。向量没有动，只是“沿哪条轴取多少份”的描述变了。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>什么改变？</th>
+<th>公式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主动正交变换</td>
+<td>固定坐标轴，改变向量</td>
+<td>新向量为 <span class="arithmatex">\(Qx\)</span></td>
+</tr>
+<tr>
+<td>被动正交换基</td>
+<td>固定向量，新基的列组成 <span class="arithmatex">\(Q\)</span></td>
+<td>新坐标为 <span class="arithmatex">\(Q^Tx\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>一般换基也有同样逻辑：若新基组成可逆矩阵 <span class="arithmatex">\(C\in\mathbb R^{n\times n}\)</span>，则 <span class="arithmatex">\(x=Cz\)</span>、<span class="arithmatex">\(z=C^{-1}x\)</span>。只有新基标准正交时，才可用转置代替求逆。</p>
+<h3 id="83">8.3 同一个线性变换，换基后矩阵也会变<a class="headerlink" href="#83" title="Permanent link">&para;</a></h3>
+<p>若旧坐标中 <span class="arithmatex">\(y=Ax\)</span>，输入新基由正交矩阵 <span class="arithmatex">\(V\)</span> 的列组成，输出新基由正交矩阵 <span class="arithmatex">\(U\)</span> 的列组成，令</p>
+<div class="arithmatex">\[
+x=Vz,\qquad y=Uw,
+\]</div>
+<p>其中 <span class="arithmatex">\(z\in\mathbb R^n,w\in\mathbb R^m\)</span> 是新坐标，则</p>
+<div class="arithmatex">\[
+\boxed{w=(U^TAV)z.}
+\]</div>
+<p>这时 <span class="arithmatex">\(U^TAV\)</span> 是<strong>同一个变换在新基下的矩阵表示</strong>。不要仅凭“出现了正交矩阵”就混同主动变换与被动换基；先写清楚新旧坐标的关系。</p>
+<h2 id="9">9. 投影与最小二乘：不能完全匹配时，找最近的可达输出<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<h3 id="91">9.1 投影：留下某个方向上的分量<a class="headerlink" href="#91" title="Permanent link">&para;</a></h3>
+<p>令 <span class="arithmatex">\(u\in\mathbb R^m\)</span> 为单位向量，<span class="arithmatex">\(b\in\mathbb R^m\)</span> 为待处理向量。<span class="arithmatex">\(u^Tb\)</span> 是 <span class="arithmatex">\(b\)</span> 沿 <span class="arithmatex">\(u\)</span> 的带符号分量，因此投影向量为</p>
+<div class="arithmatex">\[
+\boxed{\widehat b=u(u^Tb).}
+\]</div>
+<p>例如，<span class="arithmatex">\(u=(1,0)^T\)</span>、<span class="arithmatex">\(b=(2,1)^T\)</span> 时，投影为 <span class="arithmatex">\((2,0)^T\)</span>；剩下的 <span class="arithmatex">\((0,1)^T\)</span> 与投影方向垂直。</p>
+<p>推广到一组标准正交方向：若 <span class="arithmatex">\(L\in\mathbb R^{m\times k}\)</span>、<span class="arithmatex">\(L^TL=I_k\)</span>，它的各列张成一个子空间，那么正交投影矩阵是</p>
+<div class="arithmatex">\[
+P=LL^T\in\mathbb R^{m\times m},
+\qquad \widehat b=Pb.
+\]</div>
+<p>它满足</p>
+<div class="arithmatex">\[
+P^T=P,\qquad P^2=P.
+\]</div>
+<p>已经投影到子空间里，再投影一次不会改变结果。若 <span class="arithmatex">\(k&lt;m\)</span>，投影会丢掉垂直于子空间的分量，所以它不可逆，也不保持所有向量的长度。</p>
+<h3 id="92">9.2 最小二乘：在列空间里找最接近目标的位置<a class="headerlink" href="#92" title="Permanent link">&para;</a></h3>
+<p>当 <span class="arithmatex">\(Ax=b\)</span> 无解时，寻找</p>
+<div class="arithmatex">\[
+\min_{x\in\mathbb R^n}\frac12\|Ax-b\|_2^2.
+\]</div>
+<p>由于 <span class="arithmatex">\(Ax\)</span> 只能落在 <span class="arithmatex">\(\operatorname{Col}(A)\)</span> 内，这就是把 <span class="arithmatex">\(b\)</span> 正交投影到列空间。</p>
+<p>令 <span class="arithmatex">\(\widehat x\in\mathbb R^n\)</span> 为一个最小二乘解，残差为 <span class="arithmatex">\(e=b-A\widehat x\in\mathbb R^m\)</span>。最近点的关键关系是残差与列空间垂直：</p>
+<div class="arithmatex">\[
+A^Te=0
+\quad\Longleftrightarrow\quad
+\boxed{A^TA\widehat x=A^Tb.}
+\]</div>
+<p>这就是正规方程。若 <span class="arithmatex">\(A\)</span> 满列秩，则 <span class="arithmatex">\(A^TA\)</span> 可逆，解唯一，数学上可以写成</p>
+<div class="arithmatex">\[
+\widehat x=(A^TA)^{-1}A^Tb.
+\]</div>
+<p>如果 <span class="arithmatex">\(A\)</span> 不满列秩，最优拟合输出 <span class="arithmatex">\(A\widehat x\)</span> 仍然唯一，但产生它的输入 <span class="arithmatex">\(\widehat x\)</span> 可以有多个。</p>
+<h3 id="93">9.3 一个只需要平均数的例子<a class="headerlink" href="#93" title="Permanent link">&para;</a></h3>
+<p>用同一个数 <span class="arithmatex">\(x\in\mathbb R\)</span> 拟合两次观测 2 和 4：</p>
+<div class="arithmatex">\[
+A=\begin{bmatrix}1\\1\end{bmatrix},
+\qquad b=\begin{bmatrix}2\\4\end{bmatrix}.
+\]</div>
+<p>正规方程是 <span class="arithmatex">\(2\widehat x=6\)</span>，所以 <span class="arithmatex">\(\widehat x=3\)</span>。拟合输出为 <span class="arithmatex">\((3,3)^T\)</span>，残差为 <span class="arithmatex">\((-1,1)^T\)</span>，确实满足</p>
+<div class="arithmatex">\[
+\begin{bmatrix}1&amp;1\end{bmatrix}
+\begin{bmatrix}-1\\1\end{bmatrix}=0.
+\]</div>
+<p>平均数在这里就是一个投影结果。</p>
+<h2 id="10">10. 特征值与对称矩阵：找出变换自己的关键方向<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
+<h3 id="101">10.1 特征向量：变换后仍留在原来的直线上<a class="headerlink" href="#101" title="Permanent link">&para;</a></h3>
+<p>这一小节先令 <span class="arithmatex">\(A\in\mathbb R^{n\times n}\)</span> 为方阵。若非零向量 <span class="arithmatex">\(v\in\mathbb R^n\)</span> 满足</p>
+<div class="arithmatex">\[
+\boxed{Av=\lambda v,}
+\]</div>
+<p>则 <span class="arithmatex">\(v\)</span> 是特征向量，标量 <span class="arithmatex">\(\lambda\)</span> 是对应特征值。</p>
+<p>在实特征值的情形：</p>
+<ul>
+<li><span class="arithmatex">\(\lambda&gt;0\)</span>：方向不变，长度乘以 <span class="arithmatex">\(\lambda\)</span>。</li>
+<li><span class="arithmatex">\(\lambda&lt;0\)</span>：方向反转，长度乘以 <span class="arithmatex">\(|\lambda|\)</span>。</li>
+<li><span class="arithmatex">\(\lambda=0\)</span>：该方向被压到零。</li>
+</ul>
+<p>所以“特征向量方向不变”应理解为<strong>所在直线不变</strong>，负特征值会反向。零向量不允许作为特征向量，否则对任何 <span class="arithmatex">\(\lambda\)</span> 都满足等式，失去区分作用。</p>
+<p>一般实方阵可能没有实特征值，也可能没有足够多的线性无关特征向量。例如二维旋转 <span class="arithmatex">\(90^\circ\)</span> 没有非零的实特征向量。不能假设所有矩阵都可以用实特征向量完成分解。</p>
+<h3 id="102">10.2 实对称矩阵为什么特别好用？<a class="headerlink" href="#102" title="Permanent link">&para;</a></h3>
+<p>实对称矩阵 <span class="arithmatex">\(M\in\mathbb R^{n\times n}\)</span> 满足 <span class="arithmatex">\(M^T=M\)</span>。它一定有实特征值，而且可以选出一整组标准正交特征向量。</p>
+<p>因此存在正交矩阵 <span class="arithmatex">\(Q\)</span>，使得</p>
+<div class="arithmatex">\[
+\boxed{M=Q\Lambda Q^T,}
+\qquad
+\Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_n).
+\]</div>
+<p><span class="arithmatex">\(\operatorname{diag}\)</span> 表示把列出的数放在对角线上，其余位置填零。这个分解表示：</p>
+<ol>
+<li><span class="arithmatex">\(Q^T\)</span>：改用特征方向描述输入。</li>
+<li><span class="arithmatex">\(\Lambda\)</span>：沿各方向分别乘以特征值。</li>
+<li><span class="arithmatex">\(Q\)</span>：把结果转换回原坐标。</li>
+</ol>
+<p>对工厂例子中的对称矩阵</p>
+<div class="arithmatex">\[
+M=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix},
+\]</div>
+<p>其两个标准正交特征方向为</p>
+<div class="arithmatex">\[
+q_1=\frac1{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix},
+\qquad
+q_2=\frac1{\sqrt2}\begin{bmatrix}1\\-1\end{bmatrix},
+\]</div>
+<p>满足 <span class="arithmatex">\(Mq_1=3q_1\)</span>、<span class="arithmatex">\(Mq_2=q_2\)</span>。它沿“两种产品一起增加”的方向放大 3 倍，沿“一增一减”的方向放大 1 倍。</p>
+<p>矩阵看上去混合了两个坐标，但换到特征方向后，就是两个独立的伸缩。</p>
+<h3 id="103">10.3 二次型、正定与半正定<a class="headerlink" href="#103" title="Permanent link">&para;</a></h3>
+<p>表达式 <span class="arithmatex">\(x^TMx\)</span> 是一个标量，称为二次型。它常用来描述成本、能量或不同方向的曲率。</p>
+<p>令 <span class="arithmatex">\(z=Q^Tx\)</span> 为特征基下的坐标，则</p>
+<div class="arithmatex">\[
+\boxed{x^TMx=z^T\Lambda z=\sum_{i=1}^n\lambda_i z_i^2.}
+\]</div>
+<p>因此，对实对称矩阵有：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>定义</th>
+<th>等价的特征值条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正定，记作 <span class="arithmatex">\(M\succ0\)</span></td>
+<td>所有非零 <span class="arithmatex">\(x\)</span> 都有 <span class="arithmatex">\(x^TMx&gt;0\)</span></td>
+<td>所有 <span class="arithmatex">\(\lambda_i&gt;0\)</span></td>
+</tr>
+<tr>
+<td>半正定，记作 <span class="arithmatex">\(M\succeq0\)</span></td>
+<td>所有 <span class="arithmatex">\(x\)</span> 都有 <span class="arithmatex">\(x^TMx\ge0\)</span></td>
+<td>所有 <span class="arithmatex">\(\lambda_i\ge0\)</span></td>
+</tr>
+<tr>
+<td>不定</td>
+<td>二次型在不同方向上可正可负</td>
+<td>既有正特征值，又有负特征值</td>
+</tr>
+</tbody>
+</table>
+<p>正定表示每个非零方向都有严格正的权重；半正定允许某些方向的权重为零。</p>
+<p>例如上述 <span class="arithmatex">\(M\)</span> 对应的二次型，在特征坐标中为 <span class="arithmatex">\(3z_1^2+z_2^2\)</span>，因此正定。</p>
+<p><strong>矩阵元素全为正，不代表正定。</strong> 例如</p>
+<div class="arithmatex">\[
+N=\begin{bmatrix}1&amp;2\\2&amp;1\end{bmatrix},
+\qquad d=\begin{bmatrix}1\\-1\end{bmatrix},
+\qquad d^TNd=-2.
+\]</div>
+<p>它的特征值为 <span class="arithmatex">\(3,-1\)</span>，所以是不定矩阵。</p>
+<h3 id="104-ata">10.4 为什么经常出现 <span class="arithmatex">\(A^TA\)</span>？<a class="headerlink" href="#104-ata" title="Permanent link">&para;</a></h3>
+<p>对任意 <span class="arithmatex">\(A\in\mathbb R^{m\times n}\)</span>，<span class="arithmatex">\(A^TA\)</span> 是 <span class="arithmatex">\(n\times n\)</span> 实对称矩阵，而且</p>
+<div class="arithmatex">\[
+x^TA^TAx=\|Ax\|_2^2\ge0.
+\]</div>
+<p>所以 <span class="arithmatex">\(A^TA\)</span> 总是半正定；当且仅当 <span class="arithmatex">\(A\)</span> 满列秩时，它正定。</p>
+<p>这同时解释了：为什么最小二乘是凸问题，为什么满列秩时正规方程的解唯一。</p>
+<h3 id="105">10.5 与优化中的曲率接上<a class="headerlink" href="#105" title="Permanent link">&para;</a></h3>
+<p>对定义在 <span class="arithmatex">\(\mathbb R^n\)</span> 上的二次函数</p>
+<div class="arithmatex">\[
+f(x)=\frac12x^TMx+c^Tx,
+\]</div>
+<p><span class="arithmatex">\(f(x)\)</span> 是标量成本，<span class="arithmatex">\(M\)</span> 实对称，<span class="arithmatex">\(c\in\mathbb R^n\)</span> 是线性成本系数。其梯度是 <span class="arithmatex">\(n\)</span> 维向量，Hessian 是 <span class="arithmatex">\(n\times n\)</span> 矩阵：</p>
+<div class="arithmatex">\[
+\nabla f(x)=Mx+c,
+\qquad
+\nabla^2 f(x)=M.
+\]</div>
+<p>对任意方向 <span class="arithmatex">\(d\in\mathbb R^n\)</span>，沿该方向的二阶曲率为 <span class="arithmatex">\(d^TMd\)</span>。因此，对这个二次函数：</p>
+<div class="arithmatex">\[
+f\text{ 凸}\iff M\succeq0,
+\qquad
+f\text{ 严格凸}\iff M\succ0.
+\]</div>
+<p>上面的梯度公式使用了对称性。一般方阵 <span class="arithmatex">\(A\)</span> 的二次型 <span class="arithmatex">\(\frac12x^TAx\)</span> 的梯度为 <span class="arithmatex">\(\frac12(A+A^T)x\)</span>。</p>
+<h2 id="11-svd">11. SVD：一般矩阵也能找到输入与输出的关键方向<a class="headerlink" href="#11-svd" title="Permanent link">&para;</a></h2>
+<h3 id="111-svd">11.1 为什么还需要 SVD？<a class="headerlink" href="#111-svd" title="Permanent link">&para;</a></h3>
+<p>特征向量要求输入与输出处于同一个空间，适用于方阵。工厂可能有 3 种产品、2 类资源，矩阵是 <span class="arithmatex">\(2\times3\)</span>；即使是方阵，也未必能用实特征向量完成分解。</p>
+<p>奇异值分解 SVD 适用于<strong>任意实矩阵</strong>：</p>
+<div class="arithmatex">\[
+\boxed{A=U\Sigma V^T.}
+\]</div>
+<p>这里 <span class="arithmatex">\(U\in\mathbb R^{m\times m}\)</span>、<span class="arithmatex">\(V\in\mathbb R^{n\times n}\)</span> 都正交，<span class="arithmatex">\(\Sigma\in\mathbb R^{m\times n}\)</span> 除对角位置外均为零。</p>
+<p>令 <span class="arithmatex">\(p=\min(m,n)\)</span>，其对角元素按顺序排列为</p>
+<div class="arithmatex">\[
+\sigma_1\ge\sigma_2\ge\cdots\ge\sigma_p\ge0.
+\]</div>
+<p>这些数称为奇异值。变换分成三步：</p>
+<ol>
+<li><span class="arithmatex">\(V^T\)</span>：把输入转换到一套合适的正交方向。</li>
+<li><span class="arithmatex">\(\Sigma\)</span>：沿这些方向伸缩，并在需要时丢掉方向或补出零分量。</li>
+<li><span class="arithmatex">\(U\)</span>：把输出转换到原输出坐标。</li>
+</ol>
+<p>两边的正交矩阵只负责方向；长度变化集中在 <span class="arithmatex">\(\Sigma\)</span> 中。</p>
+<p>配套可视化：<a href="../../../visualizations/svd-geometry.html">SVD 的几何作用</a>。</p>
+<h3 id="112">11.2 奇异值具体描述什么？<a class="headerlink" href="#112" title="Permanent link">&para;</a></h3>
+<p>令 <span class="arithmatex">\(v_i\in\mathbb R^n\)</span> 是 <span class="arithmatex">\(V\)</span> 的第 <span class="arithmatex">\(i\)</span> 列，<span class="arithmatex">\(u_i\in\mathbb R^m\)</span> 是 <span class="arithmatex">\(U\)</span> 的第 <span class="arithmatex">\(i\)</span> 列，则对 <span class="arithmatex">\(i\le p\)</span> 有</p>
+<div class="arithmatex">\[
+\boxed{Av_i=\sigma_i u_i.}
+\]</div>
+<p>一个单位输入方向 <span class="arithmatex">\(v_i\)</span>，变成输出方向 <span class="arithmatex">\(u_i\)</span> 上长度为 <span class="arithmatex">\(\sigma_i\)</span> 的向量。输入方向与输出方向可以不同，这使 SVD 比特征分解适用得更广。</p>
+<p>与 <span class="arithmatex">\(A^TA\)</span> 的联系是</p>
+<div class="arithmatex">\[
+A^TA=V(\Sigma^T\Sigma)V^T.
+\]</div>
+<p>因此，<span class="arithmatex">\(A^TA\)</span> 的非零特征值是非零奇异值的平方，其余特征值为零。特别地：</p>
+<div class="arithmatex">\[
+\sigma_{\max}(A)=\sqrt{\lambda_{\max}(A^TA)}.
+\]</div>
+<p>下标 <span class="arithmatex">\(\max\)</span> 表示其中最大的值。</p>
+<h3 id="113">11.3 特征值与奇异值不要混淆<a class="headerlink" href="#113" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>比较</th>
+<th>特征值</th>
+<th>奇异值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对什么矩阵讨论？</td>
+<td>方阵</td>
+<td>任意矩阵</td>
+</tr>
+<tr>
+<td>核心关系</td>
+<td><span class="arithmatex">\(Av=\lambda v\)</span></td>
+<td><span class="arithmatex">\(Av_i=\sigma_i u_i\)</span></td>
+</tr>
+<tr>
+<td>数值性质</td>
+<td>一般可能为负或复数</td>
+<td>一定为非负实数</td>
+</tr>
+<tr>
+<td>输入与输出方向</td>
+<td>同一条特征直线</td>
+<td>可以是不同方向、不同空间</td>
+</tr>
+</tbody>
+</table>
+<p>对实对称矩阵，奇异值是特征值绝对值的集合；如果它还半正定，二者就相同，按从大到小排列即可对应。</p>
+<p>一般矩阵不能这样套用。例如</p>
+<div class="arithmatex">\[
+J=\begin{bmatrix}0&amp;10\\0&amp;0\end{bmatrix}
+\]</div>
+<p>的特征值都是 0，但它把 <span class="arithmatex">\((0,1)^T\)</span> 变为 <span class="arithmatex">\((10,0)^T\)</span>，奇异值是 <span class="arithmatex">\(10,0\)</span>。特征值全为零，并不代表矩阵为零或不能放大向量。</p>
+<h3 id="114">11.4 秩与矩阵范数全部接上了<a class="headerlink" href="#114" title="Permanent link">&para;</a></h3>
+<p>设 <span class="arithmatex">\(r\)</span> 是非零奇异值的数量，则</p>
+<div class="arithmatex">\[
+\operatorname{rank}(A)=r.
+\]</div>
+<p>三种常见矩阵范数为</p>
+<div class="arithmatex">\[
+\boxed{
+\begin{aligned}
+\|A\|_2&amp;=\sigma_1,\\
+\|A\|_F&amp;=\sqrt{\sum_{i=1}^{p}\sigma_i^2},\\
+\|A\|_*&amp;=\sum_{i=1}^{p}\sigma_i.
+\end{aligned}}
+\]</div>
+<p>分别表示：最大长度放大倍数、所有奇异方向的总体能量尺度、奇异值之和。</p>
+<p>例如 <span class="arithmatex">\(A=\operatorname{diag}(3,1)\)</span> 时，三者分别为 <span class="arithmatex">\(3,\sqrt{10},4\)</span>。这是不同问题的答案，不能互相替代。</p>
+<p>矩阵的迹 <span class="arithmatex">\(\operatorname{Tr}\)</span> 是方阵对角线元素之和。Frobenius 范数还有表达式</p>
+<div class="arithmatex">\[
+\|A\|_F^2
+=\operatorname{Tr}(A^TA)
+=\operatorname{Tr}(AA^T)
+=\sum_{i,j}a_{ij}^2.
+\]</div>
+<p>由于左右正交变换不会改变奇异值，对正交矩阵 <span class="arithmatex">\(U,V\)</span> 有</p>
+<div class="arithmatex">\[
+\|UAV^T\|_2=\|A\|_2,
+\qquad
+\|UAV^T\|_F=\|A\|_F.
+\]</div>
+<p>把 <span class="arithmatex">\(V^T\)</span> 换成 <span class="arithmatex">\(V\)</span> 也成立，因为正交矩阵的转置仍然正交。这与 <a href="../section_2_1_norms/">范数笔记</a> 中的 <span class="arithmatex">\(UAV\)</span> 写法一致。</p>
+<h3 id="115">11.5 低秩近似：保留最重要的输入—输出通道<a class="headerlink" href="#115" title="Permanent link">&para;</a></h3>
+<p>SVD 也可以写成</p>
+<div class="arithmatex">\[
+A=\sum_{i=1}^{r}\sigma_i u_iv_i^T.
+\]</div>
+<p>每一项是一个秩为 1 的矩阵：先提取输入在 <span class="arithmatex">\(v_i\)</span> 上的分量，再沿 <span class="arithmatex">\(u_i\)</span> 输出，强度由 <span class="arithmatex">\(\sigma_i\)</span> 决定。</p>
+<p>只保留最大的 <span class="arithmatex">\(k\)</span> 个奇异值，其中 <span class="arithmatex">\(1\le k&lt;r\)</span>，得到</p>
+<div class="arithmatex">\[
+A_k=\sum_{i=1}^{k}\sigma_i u_iv_i^T.
+\]</div>
+<p>它是在秩不超过 <span class="arithmatex">\(k\)</span> 的矩阵中，使 Frobenius 误差最小的近似之一。这把“低秩”与“只保留少量主要变化方向”联系了起来。</p>
+<h2 id="12">12. 条件数：可逆不等于容易准确地反推<a class="headerlink" href="#12" title="Permanent link">&para;</a></h2>
+<h3 id="121">12.1 某个方向被压得很小，反推就会放大误差<a class="headerlink" href="#121" title="Permanent link">&para;</a></h3>
+<p>考虑可逆矩阵</p>
+<div class="arithmatex">\[
+D=\begin{bmatrix}1&amp;0\\0&amp;10^{-6}\end{bmatrix}.
+\]</div>
+<p>它把第二个方向压缩到原来的百万分之一。反变换会把这个方向上的输出误差放大一百万倍。</p>
+<p>例如，两个很接近的输出</p>
+<div class="arithmatex">\[
+b=\begin{bmatrix}1\\10^{-6}\end{bmatrix},
+\qquad
+b'=\begin{bmatrix}1\\2\times10^{-6}\end{bmatrix}
+\]</div>
+<p>分别对应输入 <span class="arithmatex">\((1,1)^T\)</span> 和 <span class="arithmatex">\((1,2)^T\)</span>。输出只改变了 <span class="arithmatex">\(10^{-6}\)</span>，恢复出的第二个输入分量却改变了 1。</p>
+<h3 id="122-2">12.2 2 范数条件数<a class="headerlink" href="#122-2" title="Permanent link">&para;</a></h3>
+<p>对可逆方阵，定义</p>
+<div class="arithmatex">\[
+\boxed{
+\kappa_2(A)=\|A\|_2\|A^{-1}\|_2
+=\frac{\sigma_{\max}(A)}{\sigma_{\min}(A)}\ge1.
+}
+\]</div>
+<p>条件数是一个标量，刻画不同方向伸缩程度的差异，以及解对相对扰动的最坏情形敏感程度。它不是说每次误差一定会放大这么多。</p>
+<p>上例条件数为 <span class="arithmatex">\(10^6\)</span>。正交矩阵的奇异值全为 1，因此条件数为 1。</p>
+<p>行列式不能替代条件数：<span class="arithmatex">\(\operatorname{diag}(10^6,10^{-6})\)</span> 的行列式为 1，条件数却为 <span class="arithmatex">\(10^{12}\)</span>。</p>
+<h3 id="123">12.3 数学表达与实际计算各做什么？<a class="headerlink" href="#123" title="Permanent link">&para;</a></h3>
+<p><span class="arithmatex">\(x=A^{-1}b\)</span> 能清楚表达“反推”；实际计算通常直接求解线性方程组，不必先显式求出逆矩阵。</p>
+<p>同样，最小二乘的正规方程便于理解。但满列秩时有</p>
+<div class="arithmatex">\[
+\kappa_2(A^TA)=\kappa_2(A)^2,
+\]</div>
+<p>这里对满列秩非方阵也用最大与最小奇异值之比定义 <span class="arithmatex">\(\kappa_2(A)\)</span>。因此数值计算中经常使用 QR 或 SVD 方法，避免显式形成 <span class="arithmatex">\(A^TA\)</span> 带来的精度损失。</p>
+<p>QR 在这里指 <span class="arithmatex">\(A=LR\)</span>：<span class="arithmatex">\(L\in\mathbb R^{m\times n}\)</span> 的列标准正交，<span class="arithmatex">\(R\in\mathbb R^{n\times n}\)</span> 为可逆上三角矩阵，适用于 <span class="arithmatex">\(m\ge n\)</span> 的满列秩情形。它把问题拆成正交变换与较容易求解的三角方程组。</p>
+<h2 id="13">13. 本次对话中的疑惑与澄清<a class="headerlink" href="#13" title="Permanent link">&para;</a></h2>
+<h3 id="1-q">疑惑 1：是不是整个空间一起乘同一个 <span class="arithmatex">\(Q\)</span>，几何关系就都保持？<a class="headerlink" href="#1-q" title="Permanent link">&para;</a></h3>
+<p>是，前提是 <span class="arithmatex">\(Q\)</span> 为正交方阵，并使用欧氏几何。每根向量的长度、任意两点的距离、两个非零向量的夹角都保持。其共同原因是内积保持。</p>
+<h3 id="2_1">疑惑 2：逆矩阵到底是什么？<a class="headerlink" href="#2_1" title="Permanent link">&para;</a></h3>
+<p>它是能对所有输入完整撤销原变换的矩阵。若原变换把不同输入合并成同一个输出，就丢了信息，无法建立这样的双侧逆。</p>
+<h3 id="3_1">疑惑 3：为什么正交矩阵的逆等于转置？<a class="headerlink" href="#3_1" title="Permanent link">&para;</a></h3>
+<p>各列标准正交，使 <span class="arithmatex">\(Q^TQ\)</span> 的对角线都是 1，其余位置都是 0。方阵因此可逆，而 <span class="arithmatex">\(Q^T\)</span> 恰好完成撤销。一般矩阵没有这组特殊的列向量关系。</p>
+<h3 id="4_1">疑惑 4：转置能不能一律理解成“反方向做一次”？<a class="headerlink" href="#4_1" title="Permanent link">&para;</a></h3>
+<p>不能。例如 <span class="arithmatex">\(D=\operatorname{diag}(2,3)\)</span> 满足 <span class="arithmatex">\(D^T=D\)</span>，但 <span class="arithmatex">\(D^{-1}=\operatorname{diag}(1/2,1/3)\)</span>。转置与逆是不同概念，正交矩阵让二者重合。</p>
+<h3 id="5-q-qt">疑惑 5：为什么向量旋转用 <span class="arithmatex">\(Q\)</span>，坐标轴旋转却用 <span class="arithmatex">\(Q^T\)</span>？<a class="headerlink" href="#5-q-qt" title="Permanent link">&para;</a></h3>
+<p>向量旋转时，新向量是 <span class="arithmatex">\(Qx\)</span>；改用 <span class="arithmatex">\(Q\)</span> 的列作为新基时，同一向量满足 <span class="arithmatex">\(x=Qz\)</span>，所以新坐标为 <span class="arithmatex">\(z=Q^Tx\)</span>。先写清楚谁在改变，公式就不会混。</p>
+<h3 id="6svd">疑惑 6：特征值、SVD、范数是三块无关的知识吗？<a class="headerlink" href="#6svd" title="Permanent link">&para;</a></h3>
+<p>它们都在问矩阵如何影响方向与长度。对称矩阵用特征方向拆开；一般矩阵用 SVD 拆成输入方向、伸缩、输出方向；算子 2 范数取最大的伸缩倍数，Frobenius 范数汇总全部伸缩强度。</p>
+<h2 id="14">14. 常见结论速查卡<a class="headerlink" href="#14" title="Permanent link">&para;</a></h2>
+<p>以下公式均要求相应运算维度匹配；正定与半正定按实对称矩阵约定使用。</p>
+<table>
+<thead>
+<tr>
+<th>要解决的问题</th>
+<th>常用结论</th>
+<th>使用条件或提醒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>算矩阵输出</td>
+<td><span class="arithmatex">\(Ax=\sum_jx_ja_j\)</span></td>
+<td>输出是各列的线性组合</td>
+</tr>
+<tr>
+<td>连续执行变换</td>
+<td><span class="arithmatex">\((AB)x=A(Bx)\)</span></td>
+<td>先右后左，一般不能交换</td>
+</tr>
+<tr>
+<td>乘积转置</td>
+<td><span class="arithmatex">\((AB)^T=B^TA^T\)</span></td>
+<td>顺序反转</td>
+</tr>
+<tr>
+<td>撤销复合变换</td>
+<td><span class="arithmatex">\((AB)^{-1}=B^{-1}A^{-1}\)</span></td>
+<td><span class="arithmatex">\(A,B\)</span> 为同阶可逆方阵</td>
+</tr>
+<tr>
+<td>判断方程有解</td>
+<td><span class="arithmatex">\(b\in\operatorname{Col}(A)\)</span></td>
+<td>目标必须可达</td>
+</tr>
+<tr>
+<td>判断有解时是否唯一</td>
+<td><span class="arithmatex">\(\operatorname{rank}(A)=n\)</span></td>
+<td>没有非零零空间方向</td>
+</tr>
+<tr>
+<td>判断方阵可逆</td>
+<td>满秩 <span class="arithmatex">\(\iff\det(A)\ne0\)</span></td>
+<td>可逆不保证计算稳定</td>
+</tr>
+<tr>
+<td>识别正交方阵</td>
+<td><span class="arithmatex">\(Q^TQ=I\iff Q^{-1}=Q^T\)</span></td>
+<td>列向量标准正交</td>
+</tr>
+<tr>
+<td>换到正交新基</td>
+<td><span class="arithmatex">\(z=Q^Tx\)</span></td>
+<td>新基向量是 <span class="arithmatex">\(Q\)</span> 的各列</td>
+</tr>
+<tr>
+<td>求正交投影</td>
+<td><span class="arithmatex">\(P=LL^T\)</span></td>
+<td><span class="arithmatex">\(L\)</span> 的列标准正交</td>
+</tr>
+<tr>
+<td>最小二乘的必要充分条件</td>
+<td><span class="arithmatex">\(A^T(A\widehat x-b)=0\)</span></td>
+<td>满列秩时解唯一</td>
+</tr>
+<tr>
+<td>判断 <span class="arithmatex">\(A^TA\)</span> 的性质</td>
+<td>总半正定；满列秩时正定</td>
+<td>来自 <span class="arithmatex">\(x^TA^TAx=\|Ax\|_2^2\)</span></td>
+</tr>
+<tr>
+<td>分解实对称矩阵</td>
+<td><span class="arithmatex">\(M=Q\Lambda Q^T\)</span></td>
+<td>特征值全实，特征基可选为标准正交</td>
+</tr>
+<tr>
+<td>判断正定、半正定</td>
+<td>全部特征值 <span class="arithmatex">\(&gt;0\)</span>、全部 <span class="arithmatex">\(\ge0\)</span></td>
+<td><span class="arithmatex">\(M\)</span> 实对称</td>
+</tr>
+<tr>
+<td>分解一般矩阵</td>
+<td><span class="arithmatex">\(A=U\Sigma V^T\)</span></td>
+<td>任意实矩阵均可</td>
+</tr>
+<tr>
+<td>找最大长度放大倍数</td>
+<td><span class="arithmatex">\(\|A\|_2=\sigma_{\max}(A)\)</span></td>
+<td>一般不等于最大特征值绝对值</td>
+</tr>
+<tr>
+<td>看矩阵总体大小</td>
+<td><span class="arithmatex">\(\|A\|_F^2=\sum_{i,j}a_{ij}^2=\sum_i\sigma_i^2\)</span></td>
+<td>区别于算子 2 范数</td>
+</tr>
+<tr>
+<td>求迹</td>
+<td><span class="arithmatex">\(\operatorname{Tr}(M)=\sum_i\lambda_i\)</span></td>
+<td>此处 <span class="arithmatex">\(M\)</span> 为实对称方阵；迹不是全部元素之和</td>
+</tr>
+<tr>
+<td>循环移动迹内乘积</td>
+<td><span class="arithmatex">\(\operatorname{Tr}(ABC)=\operatorname{Tr}(BCA)\)</span></td>
+<td>两个乘积均有定义且为方阵；不能任意换序</td>
+</tr>
+<tr>
+<td>衡量反推敏感性</td>
+<td><span class="arithmatex">\(\kappa_2(A)=\sigma_{\max}/\sigma_{\min}\)</span></td>
+<td>对可逆方阵，或按上文约定对满列秩矩阵</td>
+</tr>
+</tbody>
+</table>
+<h2 id="15">15. 易错点与闭卷自测<a class="headerlink" href="#15" title="Permanent link">&para;</a></h2>
+<h3 id="151">15.1 优先排除的误解<a class="headerlink" href="#151" title="Permanent link">&para;</a></h3>
+<ol>
+<li>矩阵不是逐元素相乘的数字表；矩阵乘法描述线性组合与操作复合。</li>
+<li>矩阵有相同的行列数，不代表它可逆。</li>
+<li>一般情况下 <span class="arithmatex">\(A^T\ne A^{-1}\)</span>，也不能通过逐元素取倒数求逆。</li>
+<li>正交矩阵保持欧氏长度，不保证保持所有范数。</li>
+<li>单位长度、互相垂直是两个条件，缺一不可。</li>
+<li>“几何向量改变”与“同一向量换坐标”要分别写清楚。</li>
+<li>正定不是元素都大于零，而是所有非零方向的二次型都大于零。</li>
+<li>特征值可能带负号或为复数；奇异值总是非负实数。</li>
+<li>一般矩阵的最大放大倍数看奇异值，不能只看特征值。</li>
+<li>逆矩阵存在是代数问题；反推对误差敏不敏感是条件数问题。</li>
+</ol>
+<h3 id="152">15.2 自测题<a class="headerlink" href="#152" title="Permanent link">&para;</a></h3>
+<ol>
+<li>对 <span class="arithmatex">\(A=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}\)</span> 和 <span class="arithmatex">\(x=(3,2)^T\)</span>，分别用“按行加权”和“按列组合”算出 <span class="arithmatex">\(Ax\)</span>。</li>
+<li>为什么知道 <span class="arithmatex">\(Ae_1,\ldots,Ae_n\)</span>，就知道矩阵对所有输入的作用？</li>
+<li>用 <span class="arithmatex">\(H=\begin{bmatrix}1&amp;1\\2&amp;2\end{bmatrix}\)</span> 说明为什么方阵也可能不可逆，并找一个非零零空间向量。</li>
+<li>已知某个 <span class="arithmatex">\(m\times n\)</span> 矩阵的秩为 <span class="arithmatex">\(n\)</span>，是否对所有 <span class="arithmatex">\(b\in\mathbb R^m\)</span> 都有解？有解时是否唯一？</li>
+<li>对 <span class="arithmatex">\(Q=\begin{bmatrix}0&amp;-1\\1&amp;0\end{bmatrix}\)</span>，计算 <span class="arithmatex">\(Q^TQ\)</span>，并解释它为什么能撤销旋转。</li>
+<li>对固定向量 <span class="arithmatex">\((2,1)^T\)</span>，主动旋转 <span class="arithmatex">\(90^\circ\)</span> 的结果是什么？改用旋转后的坐标轴，新坐标又是什么？</li>
+<li>判断 <span class="arithmatex">\(\begin{bmatrix}1&amp;2\\2&amp;1\end{bmatrix}\)</span> 是否正定，给出一个方向作为证据。</li>
+<li>用一个常数拟合 2 和 4，为什么答案为 3？写出残差并检查垂直关系。</li>
+<li>若矩阵奇异值为 <span class="arithmatex">\(5,2,0\)</span>，其秩、算子 2 范数、Frobenius 范数和核范数分别是什么？</li>
+<li>为什么 <span class="arithmatex">\(\begin{bmatrix}0&amp;10\\0&amp;0\end{bmatrix}\)</span> 的特征值都是零，却能把一个单位向量放大到长度 10？</li>
+<li>可逆方阵的最大、最小奇异值分别为 100 和 0.01，条件数是多少？这说明了什么？</li>
+<li>用自己的话串联“基—矩阵—秩—逆—正交—SVD”，不要只背定义。</li>
+</ol>
+<details>
+<summary>先独立作答，再展开核对要点</summary>
+
+1. 按行得到 $(8,7)^T$；按列得到 $3(2,1)^T+2(1,2)^T$，相同。
+2. 任意输入都是标准基的线性组合；线性变换保留组合关系。
+3. 不同输入有相同输出；$(1,-1)^T$ 被变成零，秩只有 1。
+4. 不一定对所有目标有解；但有解时唯一。满列秩保证输入不混淆，未必覆盖全部输出空间。
+5. 结果为单位矩阵；$Q^T$ 是顺时针旋转 $90^\circ$，恰好撤销 $Q$。
+6. 主动旋转结果为 $(-1,2)^T$；固定向量的新坐标为 $(1,-2)^T$。
+7. 不正定，是不定矩阵；方向 $(1,-1)^T$ 的二次型值为 $-2$。
+8. 3 是 $(2,4)^T$ 在直线 $\{(x,x)^T:x\in\mathbb R\}$ 上的投影参数；残差 $(-1,1)^T$ 垂直于 $(1,1)^T$。
+9. 分别为 $2,5,\sqrt{29},7$。
+10. 特征值只描述特征直线；该矩阵把第二个坐标方向映到第一个方向，最大奇异值为 10。
+11. 条件数为 $10^4$；反推在最坏方向上可能对相对扰动很敏感，并非每次误差都放大这么多。
+12. 基提供坐标语言；矩阵规定基本方向如何变；秩数独立输出方向；逆撤销无信息丢失的方阵变换；正交变换保持欧氏内积；SVD 把任意实矩阵拆成方向与伸缩。
+
+</details>
+
+<h2 id="16">16. 一句话总结<a class="headerlink" href="#16" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p>线性代数是在用向量表示数量、用矩阵描述线性变化，再通过基、秩、正交性与矩阵分解，看清哪些方向被保留、放大、压缩或丢失，以及这些变化能否可靠地撤销。</p>
+</blockquote>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; cjs
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../../../..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.top", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.path", "navigation.prune", "navigation.instant", "navigation.instant.progress", "toc.follow", "navigation.tracking", "content.code.copy", "content.code.select", "content.code.annotate", "content.action.edit", "content.action.view"], "search": "../../../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../../../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

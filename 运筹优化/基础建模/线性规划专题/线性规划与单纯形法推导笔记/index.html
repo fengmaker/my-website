@@ -1,0 +1,4826 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="cjs 的运筹优化作品集与学习笔记，收录求解器实现、实验数据和建模方法。">
+      
+      
+        <meta name="author" content="cjs">
+      
+      
+        <link rel="canonical" href="https://fengmaker.github.io/my-website/%E8%BF%90%E7%AD%B9%E4%BC%98%E5%8C%96/%E5%9F%BA%E7%A1%80%E5%BB%BA%E6%A8%A1/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%93%E9%A2%98/%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%8E%E5%8D%95%E7%BA%AF%E5%BD%A2%E6%B3%95%E6%8E%A8%E5%AF%BC%E7%AC%94%E8%AE%B0/">
+      
+      
+        <link rel="prev" href="../%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E5%9F%BA%E7%A1%80%E7%AC%94%E8%AE%B0/">
+      
+      
+        <link rel="next" href="../%E5%AF%B9%E5%81%B6%E5%8F%98%E9%87%8F%E5%BD%B1%E5%AD%90%E4%BB%B7%E6%A0%BC%E4%B8%8E%E4%BA%92%E8%A1%A5%E6%9D%BE%E5%BC%9B%E7%AC%94%E8%AE%B0/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+    
+    
+      
+        <title>矩阵分块与单纯形法 - cjs · 运筹优化</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../../.." title="cjs · 运筹优化" class="md-header__button md-logo" aria-label="cjs · 运筹优化" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            cjs · 运筹优化
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              矩阵分块与单纯形法
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="deep-purple"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="deep-purple"  aria-label="跟随系统配色"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="跟随系统配色" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="分享" aria-label="分享" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fengmaker/my-website" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../.." class="md-tabs__link">
+          
+  
+  
+    
+  
+  作品集
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../../../index/or_index/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  运筹优化
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../index/algorithm_introduction/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  算法笔记
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  个人成长
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="cjs · 运筹优化" class="md-nav__button md-logo" aria-label="cjs · 运筹优化" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    cjs · 运筹优化
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fengmaker/my-website" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../.." class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    作品集
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运筹优化
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    运筹优化
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学习地图
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    学习地图
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../index/or_index/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运筹优化知识库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%AD%A6%E4%B9%A0%E5%9C%B0%E5%9B%BE/%E7%B3%BB%E7%BB%9F%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统学习路线
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%AD%A6%E4%B9%A0%E5%9C%B0%E5%9B%BE/%E9%97%AE%E9%A2%98%E7%AE%97%E6%B3%95%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    问题—算法索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA%E4%B8%8E%E5%BB%BA%E6%A8%A1/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 · 基础理论与建模
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    01 · 基础理论与建模
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%8E%E5%AF%B9%E5%81%B6/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数学优化基础
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_2_3" id="__nav_2_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性规划推导演练
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_2_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    线性规划推导演练
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E5%9F%BA%E7%A1%80%E7%AC%94%E8%AE%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    统一最小化约定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    矩阵分块与单纯形法
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    矩阵分块与单纯形法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 先记住两条主线
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 线性规划的标准形式与矩阵含义
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-a-bn-x-x_bx_n" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 将 \(A\) 分成 \(B,N\)，将 \(x\) 分成 \(x_B,x_N\)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 基本解、基可行解与退化
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 从目标函数推导检验数
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 让非基变量从零增大：为什么最小化选负检验数
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 为什么全部非基检验数非负可以证明最优
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 最小比值检验：进基后谁出基
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 换基与主元消元为什么等价
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 单纯形表：每行、每列、每个数字是什么
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. 单纯形表：每行、每列、每个数字是什么">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 本笔记采用的目标行符号
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 另一种检验数定义
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 完整例题：两次换基到达最优
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11. 完整例题：两次换基到达最优">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#111-s_1s_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.1 初始基：\(s_1,s_2\)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#112-s_1x_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.2 第一次换基后：\(s_1,x_1\)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#113-x_2x_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.3 第二次换基后：\(x_2,x_1\)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 检验数为什么也是对偶约束的松弛量
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. 初始可行基、退化与完整算法
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="13. 初始可行基、退化与完整算法">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#131" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.1 怎样找到初始基
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#132" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.2 原始单纯形法流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. 怎样更快地理解与复习
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14. 怎样更快地理解与复习">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#141" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14.1 按三个问题读表
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#142" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14.2 一个变量增加，分别看两个后果
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#143" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14.3 常见误区
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#144" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14.4 复习时应能自行推导的四个式子
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. 自测题
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E5%AF%B9%E5%81%B6%E5%8F%98%E9%87%8F%E5%BD%B1%E5%AD%90%E4%BB%B7%E6%A0%BC%E4%B8%8E%E4%BA%92%E8%A1%A5%E6%9D%BE%E5%BC%9B%E7%AC%94%E8%AE%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    影子价格与互补松弛
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA%E4%B8%8E%E5%BB%BA%E6%A8%A1/%E8%BF%9E%E7%BB%AD%E4%BC%98%E5%8C%96%E8%AF%BE%E7%A8%8B/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    连续优化课程
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E7%A6%BB%E6%95%A3%E4%BC%98%E5%8C%96/Ch_01/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    图论与离散数学
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../0-1%E5%8F%98%E9%87%8F%E5%BB%BA%E6%A8%A1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数学建模技巧
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E8%BF%90%E7%AD%B9%E5%AD%A6%E5%9F%BA%E7%A1%80/Chapter3/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    经典运筹学
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 · 求解算法体系
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    02 · 求解算法体系
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E7%B2%BE%E7%A1%AE%E7%AE%97%E6%B3%95/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    精确算法
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E5%90%AF%E5%8F%91%E5%BC%8F%E4%B8%8E%E5%85%83%E5%90%AF%E5%8F%91%E5%BC%8F/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    启发式与元启发式
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95%E4%BD%93%E7%B3%BB/%E7%BA%A6%E6%9D%9F%E8%A7%84%E5%88%92/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    约束规划与 CP-SAT
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7/SAA/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    随机优化方法
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../%E7%BB%8F%E5%85%B8%E4%BC%98%E5%8C%96%E9%97%AE%E9%A2%98/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 · 经典优化问题
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    03 · 经典优化问题
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E8%B7%AF%E5%BE%84%E8%A7%84%E5%88%92/%E9%97%AE%E9%A2%98%E8%B0%B1%E7%B3%BB/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    路径与物流优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E8%B0%83%E5%BA%A6%E4%B8%8E%E7%94%9F%E4%BA%A7/JSP/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    调度与生产优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E5%BA%94%E7%94%A8%E5%BB%BA%E6%A8%A1/FAP/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    航空分配与排班
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E5%BA%94%E7%94%A8%E5%BB%BA%E6%A8%A1/Max_k_cut/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    图与网络优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E8%B0%83%E5%BA%A6%E4%B8%8E%E7%94%9F%E4%BA%A7/UnitCommitmentProblem/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    能源优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 · 求解器与实验
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    04 · 求解器与实验
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E5%85%AC%E5%BC%8F%E4%B8%8E%E4%BB%A3%E7%A0%81%E5%86%99%E4%BD%9C%E8%A7%84%E8%8C%83/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    公式、伪代码与代码写作规范
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E5%AE%9E%E9%AA%8C%E8%A7%84%E8%8C%83/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据集与实验规范
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E6%B1%82%E8%A7%A3%E7%AE%97%E6%B3%95/Bucket_opt_SPP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dijkstra 桶优化：Dial 与 Radix Heap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E6%B1%82%E8%A7%A3%E5%99%A8%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0/%E6%B1%82%E8%A7%A3%E5%99%A8%E5%AE%9E%E8%AE%AD/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    求解器实训
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%B7%AF%E5%BE%84%E8%A7%84%E5%88%92/VRPTW/%E7%A0%94%E7%A9%B6%E6%96%B9%E6%A1%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    纯 Python VRPTW 求解器开发方案
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E9%A1%B9%E7%9B%AE%E4%B8%8E%E5%AE%9E%E9%AA%8C%E5%A4%8D%E7%8E%B0/%E4%B8%93%E9%A2%98%E4%B8%8E%E5%AE%9E%E9%AA%8C%E8%AE%B0%E5%BD%95%E6%A8%A1%E6%9D%BF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    专题与实验记录模板
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 · 资料与练习
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_6" id="__nav_2_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    05 · 资料与练习
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%A0%87%E7%AD%BE%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    标签索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99%E4%B8%8E%E8%AE%B8%E5%8F%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考资料与许可
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%9C%AC%E5%9C%B0%E8%B5%84%E6%96%99%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    本地资料索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E5%AE%9A%E4%BB%B7%E5%BA%93%E5%AD%98%E7%A0%94%E7%A9%B6%E7%B4%A2%E5%BC%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    定价、库存与不确定性
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%8E%E5%AF%B9%E5%81%B6%E9%9D%A2%E8%AF%95%E9%A2%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性规划与对偶四十题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E7%AB%9E%E8%B5%9B%E8%AE%AD%E7%BB%83/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    竞赛训练
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93/%E8%BF%90%E7%AD%B9%E4%BC%98%E5%8C%96%E7%AE%97%E6%B3%95%E5%B2%97%E9%9D%A2%E8%AF%95%E9%A2%98%E5%BA%93/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    面试题库
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E8%BF%90%E7%AD%B9%E5%AD%A6%E5%9F%BA%E7%A1%80/Works/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学习与课程资料
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E5%85%B6%E4%BB%96%E4%B8%93%E9%A2%98/VRPmeetsNeurIPS/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交叉研究与趣味优化
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../%E8%A7%A3%E8%B0%9C/CPSAT_1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CP-SAT 解谜
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../index/algorithm_introduction/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    算法笔记
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../../%E4%B8%AA%E4%BA%BA%E6%88%90%E9%95%BF/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    个人成长
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 先记住两条主线
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 线性规划的标准形式与矩阵含义
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-a-bn-x-x_bx_n" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 将 \(A\) 分成 \(B,N\)，将 \(x\) 分成 \(x_B,x_N\)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 基本解、基可行解与退化
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 从目标函数推导检验数
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 让非基变量从零增大：为什么最小化选负检验数
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 为什么全部非基检验数非负可以证明最优
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 最小比值检验：进基后谁出基
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 换基与主元消元为什么等价
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 单纯形表：每行、每列、每个数字是什么
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. 单纯形表：每行、每列、每个数字是什么">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 本笔记采用的目标行符号
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 另一种检验数定义
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 完整例题：两次换基到达最优
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11. 完整例题：两次换基到达最优">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#111-s_1s_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.1 初始基：\(s_1,s_2\)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#112-s_1x_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.2 第一次换基后：\(s_1,x_1\)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#113-x_2x_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.3 第二次换基后：\(x_2,x_1\)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 检验数为什么也是对偶约束的松弛量
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. 初始可行基、退化与完整算法
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="13. 初始可行基、退化与完整算法">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#131" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.1 怎样找到初始基
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#132" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.2 原始单纯形法流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. 怎样更快地理解与复习
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14. 怎样更快地理解与复习">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#141" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14.1 按三个问题读表
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#142" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14.2 一个变量增加，分别看两个后果
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#143" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14.3 常见误区
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#144" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14.4 复习时应能自行推导的四个式子
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. 自测题
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+
+  <nav class="md-path" aria-label="导航栏" >
+    <ol class="md-path__list">
+      
+      
+        
+  
+  
+    
+    
+      
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../../index/or_index/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    运筹优化
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA%E4%B8%8E%E5%BB%BA%E6%A8%A1/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    01 · 基础理论与建模
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E5%9F%BA%E7%A1%80%E7%AC%94%E8%AE%B0/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    线性规划推导演练
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%A0%87%E7%AD%BE%E7%B4%A2%E5%BC%95/#tag:单纯形法" class="md-tag">单纯形法</a>
+      
+    
+      
+      
+      
+      
+        <a href="../../../%E8%B5%84%E6%96%99%E5%BA%93%E4%B8%8E%E9%9D%A2%E8%AF%95/%E6%A0%87%E7%AD%BE%E7%B4%A2%E5%BC%95/#tag:线性规划" class="md-tag">线性规划</a>
+      
+    
+  </nav>
+
+
+  
+    <a href="https://github.com/fengmaker/my-website/edit/main/docs/运筹优化/基础建模/线性规划专题/线性规划与单纯形法推导笔记.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/fengmaker/my-website/raw/main/docs/运筹优化/基础建模/线性规划专题/线性规划与单纯形法推导笔记.md" title="查看本页的源代码" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
+    </a>
+  
+
+
+<h1 id="_1">线性规划与单纯形法推导笔记：最小化、矩阵分块与检验数<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>整理自 路径规划学习笔记的本地资料。</p>
+</blockquote>
+<p>本文统一讨论原始单纯形法求解最小化问题，按“模型 → 矩阵分块 → 检验数 → 进基与出基 → 单纯形表 → 完整例题”展开。对偶、影子价格和分解方法可继续阅读<a href="../%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E5%9F%BA%E7%A1%80%E7%AC%94%E8%AE%B0/">线性规划基础笔记</a>。</p>
+<p>面试练习见<a href="../%E7%BA%BF%E6%80%A7%E8%A7%84%E5%88%92%E4%B8%8E%E5%AF%B9%E5%81%B6%E9%9D%A2%E8%AF%95%E9%A2%98/">线性规划与对偶面试题：40 题及参考回答</a>，其中第 7—14 题与本笔记直接对应。</p>
+<h2 id="1">1. 先记住两条主线<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p>将变量分成基变量和非基变量后：</p>
+<div class="arithmatex">\[
+\boxed{x_B=\beta-Tx_N}
+\]</div>
+<div class="arithmatex">\[
+\boxed{z=z_B+r_N^Tx_N}
+\]</div>
+<p>第一条决定：<strong>非基变量增加时，为保持可行，基变量怎样调整，最多能走多远</strong>。</p>
+<p>第二条决定：<strong>调整后目标值怎样变化，哪个变量值得增加</strong>。</p>
+<p>本笔记定义检验数为</p>
+<div class="arithmatex">\[
+\boxed{r_j=c_j-c_B^TB^{-1}a_j.}
+\]</div>
+<p>因此，最小化时：负检验数对应有改善潜力的方向；当前基可行且所有非基检验数非负时，当前解最优。</p>
+<h2 id="2">2. 线性规划的标准形式与矩阵含义<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<p>考虑</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\min\quad &amp;z=c^Tx,\\
+\text{s.t.}\quad &amp;Ax=b,\\
+&amp;x\ge0.
+\end{aligned}
+\]</div>
+<p>其中 <span class="arithmatex">\(A\in\mathbb R^{m\times n}\)</span>，<span class="arithmatex">\(x,c\in\mathbb R^n\)</span>，<span class="arithmatex">\(b\in\mathbb R^m\)</span>。讨论基之前，假设已去掉冗余等式，<span class="arithmatex">\(\operatorname{rank}(A)=m\)</span>。</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(x_j\)</span></td>
+<td>第 <span class="arithmatex">\(j\)</span> 个决策变量，表示某种活动的数量</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(c_j\)</span></td>
+<td>该活动每增加一个单位，直接带来的目标变化</td>
+</tr>
+<tr>
+<td>第 <span class="arithmatex">\(i\)</span> 行</td>
+<td>第 <span class="arithmatex">\(i\)</span> 条约束：<span class="arithmatex">\(\sum_j a_{ij}x_j=b_i\)</span></td>
+</tr>
+<tr>
+<td>第 <span class="arithmatex">\(j\)</span> 列 <span class="arithmatex">\(a_j\)</span></td>
+<td>活动 <span class="arithmatex">\(j\)</span> 增加一个单位，对全部约束左端的影响</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(b_i\)</span></td>
+<td>第 <span class="arithmatex">\(i\)</span> 条等式要求的右端数量</td>
+</tr>
+</tbody>
+</table>
+<p>例如</p>
+<div class="arithmatex">\[
+A=\begin{bmatrix}1&amp;1&amp;1&amp;0\\2&amp;1&amp;0&amp;1\end{bmatrix},
+\qquad x=(x_1,x_2,s_1,s_2)^T
+\]</div>
+<p>表示两条约束。<span class="arithmatex">\(x_1\)</span> 的列为 <span class="arithmatex">\((1,2)^T\)</span>，所以 <span class="arithmatex">\(x_1\)</span> 增加一个单位，会让两条约束左端分别增加 <span class="arithmatex">\(1\)</span> 和 <span class="arithmatex">\(2\)</span>。</p>
+<p>常见模型可以转为标准形式：</p>
+<table>
+<thead>
+<tr>
+<th>原限制</th>
+<th>改写方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(a^Tx\le b\)</span></td>
+<td><span class="arithmatex">\(a^Tx+s=b\)</span>，<span class="arithmatex">\(s\ge0\)</span>，加入松弛变量</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(a^Tx\ge b\)</span></td>
+<td><span class="arithmatex">\(a^Tx-s=b\)</span>，<span class="arithmatex">\(s\ge0\)</span>，加入剩余变量</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_j\)</span> 自由</td>
+<td><span class="arithmatex">\(x_j=x_j^+-x_j^-\)</span>，两者均非负</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_j\ge\ell_j\)</span></td>
+<td><span class="arithmatex">\(x_j=\ell_j+t_j\)</span>，<span class="arithmatex">\(t_j\ge0\)</span>；有限上界仍需保留</td>
+</tr>
+<tr>
+<td>最大化目标</td>
+<td>将目标乘以 <span class="arithmatex">\(-1\)</span>，转为最小化，最后还原目标值</td>
+</tr>
+</tbody>
+</table>
+<p>松弛、剩余变量的目标系数为零。若平移变量引入目标常数，该常数不影响最优解，但计算最优值时要保留。</p>
+<h2 id="3-a-bn-x-x_bx_n">3. 将 <span class="arithmatex">\(A\)</span> 分成 <span class="arithmatex">\(B,N\)</span>，将 <span class="arithmatex">\(x\)</span> 分成 <span class="arithmatex">\(x_B,x_N\)</span><a class="headerlink" href="#3-a-bn-x-x_bx_n" title="Permanent link">&para;</a></h2>
+<p>从 <span class="arithmatex">\(A\)</span> 中选出 <span class="arithmatex">\(m\)</span> 个线性无关的列组成可逆矩阵 <span class="arithmatex">\(B\)</span>，其余列组成 <span class="arithmatex">\(N\)</span>。按同一顺序重排变量和目标系数：</p>
+<div class="arithmatex">\[
+A=[B\ N],\qquad
+x=\begin{bmatrix}x_B\\x_N\end{bmatrix},\qquad
+c=\begin{bmatrix}c_B\\c_N\end{bmatrix}.
+\]</div>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>维度</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(B\)</span></td>
+<td><span class="arithmatex">\(m\times m\)</span></td>
+<td>基矩阵</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(N\)</span></td>
+<td><span class="arithmatex">\(m\times(n-m)\)</span></td>
+<td>非基矩阵</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_B\)</span></td>
+<td><span class="arithmatex">\(m\times1\)</span></td>
+<td>基变量</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_N\)</span></td>
+<td><span class="arithmatex">\((n-m)\times1\)</span></td>
+<td>非基变量</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(c_B,c_N\)</span></td>
+<td>与对应变量相同</td>
+<td>原目标函数的对应系数</td>
+</tr>
+</tbody>
+</table>
+<p><strong><span class="arithmatex">\(x_N\)</span> 表示一组非基变量，不是“第 <span class="arithmatex">\(n\)</span> 个变量</strong>”。基的选择可以变化，某个变量可以先是非基变量，后来进基。</p>
+<p>约束变为</p>
+<div class="arithmatex">\[
+Bx_B+Nx_N=b.
+\]</div>
+<p>因为 <span class="arithmatex">\(B\)</span> 可逆：</p>
+<div class="arithmatex">\[
+x_B=B^{-1}b-B^{-1}Nx_N.
+\]</div>
+<p>记</p>
+<div class="arithmatex">\[
+\boxed{\beta=B^{-1}b,\qquad T=B^{-1}N,}
+\]</div>
+<p>得到第一条主线：</p>
+<div class="arithmatex">\[
+\boxed{x_B=\beta-Tx_N.}
+\]</div>
+<p>直观理解：约束仍然全部满足；非基变量给定以后，基变量就由约束确定。</p>
+<h2 id="4">4. 基本解、基可行解与退化<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<p>令所有非基变量为零：</p>
+<div class="arithmatex">\[
+x_N=0,\qquad x_B=\beta=B^{-1}b.
+\]</div>
+<p>这叫<strong>基本解</strong>。如果还满足</p>
+<div class="arithmatex">\[
+\boxed{\beta\ge0,}
+\]</div>
+<p>就是<strong>基可行解</strong>（也称基本可行解，BFS）。对于非负等式标准形，基可行解对应可行域的顶点。</p>
+<p>需要区分：</p>
+<ul>
+<li><span class="arithmatex">\(B\)</span> 可逆：能够唯一求出基变量。</li>
+<li><span class="arithmatex">\(\beta\ge0\)</span>：求出的解满足非负约束，因此可行。</li>
+<li>基变量：被选入基的变量，并不保证取值严格大于零。</li>
+</ul>
+<p>若某个基变量为零，该基可行解是退化的；同一个退化顶点可能对应多个不同的基。</p>
+<h2 id="5">5. 从目标函数推导检验数<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<p>将分块后的目标函数写为</p>
+<div class="arithmatex">\[
+z=c_B^Tx_B+c_N^Tx_N.
+\]</div>
+<p>代入 <span class="arithmatex">\(x_B=\beta-Tx_N\)</span>：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+z
+&amp;=c_B^T(\beta-Tx_N)+c_N^Tx_N\\
+&amp;=c_B^T\beta+(c_N^T-c_B^TT)x_N\\
+&amp;=c_B^TB^{-1}b+
+  (c_N^T-c_B^TB^{-1}N)x_N.
+\end{aligned}
+\]</div>
+<p>定义当前基解的目标值</p>
+<div class="arithmatex">\[
+\boxed{z_B=c_B^TB^{-1}b,}
+\]</div>
+<p>以及非基变量的检验数向量</p>
+<div class="arithmatex">\[
+\boxed{r_N^T=c_N^T-c_B^TB^{-1}N.}
+\]</div>
+<p>于是得到第二条主线：</p>
+<div class="arithmatex">\[
+\boxed{z=z_B+r_N^Tx_N.}
+\]</div>
+<p>对单个变量 <span class="arithmatex">\(x_j\)</span>，其检验数为</p>
+<div class="arithmatex">\[
+\boxed{r_j=c_j-c_B^TB^{-1}a_j.}
+\]</div>
+<p><span class="arithmatex">\(r_j\)</span> 也写作 <span class="arithmatex">\(\bar c_j\)</span>，叫检验数、约化成本或 reduced cost。它不是原始成本 <span class="arithmatex">\(c_j\)</span>，而是<strong>维持约束后，增加 <span class="arithmatex">\(x_j\)</span> 的净目标变化率</strong>。</p>
+<h2 id="6">6. 让非基变量从零增大：为什么最小化选负检验数<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<p>从当前基可行解出发，只让一个非基变量增加：</p>
+<div class="arithmatex">\[
+x_j=\theta\ge0,
+\qquad \text{其他非基变量仍为零。}
+\]</div>
+<p>记进基列在当前基下的表示为</p>
+<div class="arithmatex">\[
+p=B^{-1}a_j.
+\]</div>
+<p>则</p>
+<div class="arithmatex">\[
+\boxed{x_B(\theta)=\beta-p\theta,}
+\qquad
+\boxed{z(\theta)=z_B+r_j\theta.}
+\]</div>
+<p>其含义还可以直接拆成两部分：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\Delta z
+&amp;=\underbrace{c_j\theta}_{\text{非基变量增加的直接变化}}
+ +\underbrace{c_B^T(-p\theta)}_{\text{基变量配套调整的变化}}\\
+&amp;=(c_j-c_B^Tp)\theta=r_j\theta.
+\end{aligned}
+\]</div>
+<p>因为 <span class="arithmatex">\(\theta\ge0\)</span>，所以：</p>
+<table>
+<thead>
+<tr>
+<th>检验数</th>
+<th>正步长下目标变化</th>
+<th>最小化中的意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(r_j&lt;0\)</span></td>
+<td><span class="arithmatex">\(\Delta z&lt;0\)</span></td>
+<td>有改善潜力，可以考虑进基</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(r_j=0\)</span></td>
+<td><span class="arithmatex">\(\Delta z=0\)</span></td>
+<td>若能走正步长，得到不同的等成本可行解</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(r_j&gt;0\)</span></td>
+<td><span class="arithmatex">\(\Delta z&gt;0\)</span></td>
+<td>增加它会使目标变差</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不是要求目标值为正，也不是要求原始成本 <span class="arithmatex">\(c_j\)</span> 为正；最优性检查的是检验数</strong>。</p>
+<h2 id="7">7. 为什么全部非基检验数非负可以证明最优<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<p>固定当前基后，对于任何可行解，恒等式</p>
+<div class="arithmatex">\[
+z=z_B+r_N^Tx_N
+\]</div>
+<p>都成立。如果</p>
+<div class="arithmatex">\[
+r_N\ge0,\qquad x_N\ge0,
+\]</div>
+<p>则</p>
+<div class="arithmatex">\[
+z-z_B=r_N^Tx_N\ge0.
+\]</div>
+<p>当前基解的 <span class="arithmatex">\(x_N=0\)</span>，恰好达到 <span class="arithmatex">\(z_B\)</span>。所以</p>
+<div class="arithmatex">\[
+\boxed{\beta\ge0\ \text{且}\ r_N\ge0
+\quad\Longrightarrow\quad\text{当前基可行解为全局最优解。}}
+\]</div>
+<p>这是对所有可行解的比较，不只是对附近点的比较。基变量的检验数自动等于零，因此也可以说“所有变量的检验数非负”。</p>
+<p>退化情况下要谨慎使用反向推理：负检验数可能遇到零步长；某个最优顶点的某种基表示，也可能存在负检验数。上面的条件是一个基的最优性证书，不能断言任意表示最优顶点的基都必须通过检查。若当前基解非退化，即 <span class="arithmatex">\(\beta&gt;0\)</span>，负检验数则一定允许某个正的小步长，并证明当前解不是最优。</p>
+<h2 id="8">8. 最小比值检验：进基后谁出基<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<p>选定负检验数对应的非基变量 <span class="arithmatex">\(x_j\)</span> 后，要保持</p>
+<div class="arithmatex">\[
+x_{B_i}(\theta)=\beta_i-p_i\theta\ge0.
+\]</div>
+<p>逐行判断：</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(p_i\)</span></th>
+<th>基变量随 <span class="arithmatex">\(\theta\)</span> 增大怎样变化</th>
+<th>对步长的限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(p_i&gt;0\)</span></td>
+<td>减少</td>
+<td><span class="arithmatex">\(\theta\le\beta_i/p_i\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p_i=0\)</span></td>
+<td>不变</td>
+<td>无限制</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p_i&lt;0\)</span></td>
+<td>增加</td>
+<td>无限制</td>
+</tr>
+</tbody>
+</table>
+<p>因此，当进基列存在正元素时：</p>
+<div class="arithmatex">\[
+\boxed{\theta^*=\min_{i:p_i&gt;0}\frac{\beta_i}{p_i}.}
+\]</div>
+<p>只对正的 <span class="arithmatex">\(p_i\)</span> 做比值。若第 <span class="arithmatex">\(k\)</span> 行取到最小值：</p>
+<div class="arithmatex">\[
+x_{B_k}(\theta^*)=0,
+\]</div>
+<p>则 <span class="arithmatex">\(x_j\)</span> 进基，<span class="arithmatex">\(x_{B_k}\)</span> 出基，<span class="arithmatex">\(p_k\)</span> 是主元。并列最小比值时，可以选其中一行出基；这时新解会出现退化。</p>
+<p>直觉：<strong>检验数决定往哪里走，最小比值决定谁最先降到零、挡住继续前进</strong>。</p>
+<p>若最小比值为零，就是退化换基：基变了，但当前点和目标值不变。</p>
+<p>若 <span class="arithmatex">\(r_j&lt;0\)</span>，且进基列全部满足 <span class="arithmatex">\(p_i\le0\)</span>，那么 <span class="arithmatex">\(\beta-p\theta\ge0\)</span> 对所有 <span class="arithmatex">\(\theta\ge0\)</span> 都成立。这时</p>
+<div class="arithmatex">\[
+z_B+r_j\theta\longrightarrow-\infty,
+\]</div>
+<p>所以问题向下无界。单独看见进基列没有正元素还不够；还需要它是负检验数方向。</p>
+<h2 id="9">9. 换基与主元消元为什么等价<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<p>出基行原来是</p>
+<div class="arithmatex">\[
+x_{B_k}+p_kx_j+
+\sum_{\ell\in\mathcal N\setminus\{j\}}T_{k\ell}x_\ell=\beta_k,
+\]</div>
+<p>其中 <span class="arithmatex">\(\mathcal N\)</span> 表示非基变量的下标集合。解出进基变量：</p>
+<div class="arithmatex">\[
+x_j=\frac{\beta_k}{p_k}
+-\frac{x_{B_k}}{p_k}
+-\sum_{\ell\in\mathcal N\setminus\{j\}}
+\frac{T_{k\ell}}{p_k}x_\ell.
+\]</div>
+<p>将其代入其他约束和目标函数，就是新基下的表达式。等价的表上操作是：</p>
+<ol>
+<li>用主元 <span class="arithmatex">\(p_k\)</span> 除主元行，使主元变成 <span class="arithmatex">\(1\)</span>。</li>
+<li>用该行消去其他行进基列的元素，使进基列成为单位向量。</li>
+<li>将该行的基变量标签从出基变量改为进基变量，并更新 <span class="arithmatex">\(c_B\)</span>。</li>
+</ol>
+<p>矩阵上，就是把 <span class="arithmatex">\(B\)</span> 中第 <span class="arithmatex">\(k\)</span> 个基列替换成 <span class="arithmatex">\(a_j\)</span>。<span class="arithmatex">\(p_k\ne0\)</span> 保证新基仍可逆。目标值更新为</p>
+<div class="arithmatex">\[
+\boxed{z_{B'}=z_B+r_j\theta^*.}
+\]</div>
+<p>实际实现通常求解 <span class="arithmatex">\(Bp=a_j\)</span>、<span class="arithmatex">\(B\beta=b\)</span> 和 <span class="arithmatex">\(B^T\pi=c_B\)</span>，而不反复显式求逆。</p>
+<h2 id="10">10. 单纯形表：每行、每列、每个数字是什么<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
+<p>约束左乘 <span class="arithmatex">\(B^{-1}\)</span>：</p>
+<div class="arithmatex">\[
+B^{-1}Ax=B^{-1}b.
+\]</div>
+<p>按基和非基的顺序看：</p>
+<div class="arithmatex">\[
+[I\ T]\begin{bmatrix}x_B\\x_N\end{bmatrix}=\beta.
+\]</div>
+<p>因此，第 <span class="arithmatex">\(i\)</span> 条表中约束为</p>
+<div class="arithmatex">\[
+x_{B_i}+\sum_{j\in\mathcal N}T_{ij}x_j=\beta_i.
+\]</div>
+<table>
+<thead>
+<tr>
+<th>表中位置</th>
+<th>应怎样读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一条约束行的基变量标签</td>
+<td>这一行单独解出的变量是谁</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(c_B\)</span> 列</td>
+<td>该基变量在原目标函数中的系数，不是检验数</td>
+</tr>
+<tr>
+<td>变量 <span class="arithmatex">\(x_j\)</span> 的一列</td>
+<td><span class="arithmatex">\(B^{-1}a_j\)</span>，该变量在变换后各条约束中的系数</td>
+</tr>
+<tr>
+<td>非基列第 <span class="arithmatex">\(i\)</span> 个元素 <span class="arithmatex">\(T_{ij}\)</span></td>
+<td><span class="arithmatex">\(x_j\)</span> 增加一个单位，<span class="arithmatex">\(x_{B_i}\)</span> <strong>减少</strong> <span class="arithmatex">\(T_{ij}\)</span>；若系数负，就是增加</td>
+</tr>
+<tr>
+<td>基变量列</td>
+<td>单位向量，对应变量已经被单独解出</td>
+</tr>
+<tr>
+<td>约束右端 <span class="arithmatex">\(\beta_i\)</span></td>
+<td>非基变量为零时，该基变量的当前值</td>
+</tr>
+<tr>
+<td>检验数行第 <span class="arithmatex">\(j\)</span> 列</td>
+<td><span class="arithmatex">\(r_j\)</span>，维持约束后的净目标变化率</td>
+</tr>
+</tbody>
+</table>
+<p>变换后的行是原始约束的线性组合，通常不再代表原来的单项资源。原始列 <span class="arithmatex">\(a_j\)</span> 与表中的列 <span class="arithmatex">\(B^{-1}a_j\)</span> 也不要混淆。</p>
+<h3 id="101">10.1 本笔记采用的目标行符号<a class="headerlink" href="#101" title="Permanent link">&para;</a></h3>
+<p>为了让目标行也能执行普通消元，将</p>
+<div class="arithmatex">\[
+z=z_B+\sum_jr_jx_j
+\]</div>
+<p>写成</p>
+<div class="arithmatex">\[
+\boxed{-z+\sum_jr_jx_j=-z_B.}
+\]</div>
+<p>下文表格显式列出 <span class="arithmatex">\(z\)</span> 列：约束行的 <span class="arithmatex">\(z\)</span> 系数为 <span class="arithmatex">\(0\)</span>，目标行的 <span class="arithmatex">\(z\)</span> 系数为 <span class="arithmatex">\(-1\)</span>。因此：</p>
+<ul>
+<li>目标行变量列存的是 <span class="arithmatex">\(r_j\)</span>，最小化检查它们是否非负。</li>
+<li>目标行右端存的是 <span class="arithmatex">\(-z_B\)</span>，所以当前目标值要取该右端的相反数。</li>
+<li><span class="arithmatex">\(z\)</span> 列只用于表达目标等式，不参与进基选择和最小比值检验。</li>
+<li><span class="arithmatex">\(c_B\)</span> 和基变量标签是记录信息，不参与数值行消元。</li>
+</ul>
+<p>这样整张数值表都可以按主元消元，无须对目标行右端另换更新规则。有些表直接把最后一个格子记成 <span class="arithmatex">\(z_B\)</span>，这种格子是目标值记录，不能与这里的增广等式右端混用。</p>
+<h3 id="102">10.2 另一种检验数定义<a class="headerlink" href="#102" title="Permanent link">&para;</a></h3>
+<p>若教材定义</p>
+<div class="arithmatex">\[
+\sigma_j=c_B^TB^{-1}a_j-c_j=-r_j,
+\]</div>
+<p>则最小化选 <span class="arithmatex">\(\sigma_j&gt;0\)</span> 的变量进基，最优条件是所有非基 <span class="arithmatex">\(\sigma_j\le0\)</span>。</p>
+<table>
+<thead>
+<tr>
+<th>定义</th>
+<th>最小化改善方向</th>
+<th>最小化最优条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(r_j=c_j-c_B^TB^{-1}a_j\)</span></td>
+<td><span class="arithmatex">\(r_j&lt;0\)</span></td>
+<td>全部非基 <span class="arithmatex">\(r_j\ge0\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\sigma_j=c_B^TB^{-1}a_j-c_j\)</span></td>
+<td><span class="arithmatex">\(\sigma_j&gt;0\)</span></td>
+<td>全部非基 <span class="arithmatex">\(\sigma_j\le0\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>正负规则来自定义，不是来自“单纯形表必须长成某一种样子”。</p>
+<h2 id="11">11. 完整例题：两次换基到达最优<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
+<p>考虑</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\min\quad &amp;z=-3x_1-2x_2,\\
+\text{s.t.}\quad &amp;x_1+x_2\le4,\\
+&amp;2x_1+x_2\le5,\\
+&amp;x_1,x_2\ge0.
+\end{aligned}
+\]</div>
+<p>加入松弛变量：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+x_1+x_2+s_1&amp;=4,\\
+2x_1+x_2+s_2&amp;=5,\\
+x_1,x_2,s_1,s_2&amp;\ge0.
+\end{aligned}
+\]</div>
+<div class="arithmatex">\[
+A=\begin{bmatrix}1&amp;1&amp;1&amp;0\\2&amp;1&amp;0&amp;1\end{bmatrix},
+\quad b=\begin{bmatrix}4\\5\end{bmatrix},
+\quad c=\begin{bmatrix}-3\\-2\\0\\0\end{bmatrix}.
+\]</div>
+<h3 id="111-s_1s_2">11.1 初始基：<span class="arithmatex">\(s_1,s_2\)</span><a class="headerlink" href="#111-s_1s_2" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[
+B=I,\quad
+N=\begin{bmatrix}1&amp;1\\2&amp;1\end{bmatrix},\quad
+\beta=\begin{bmatrix}4\\5\end{bmatrix},\quad
+c_B=\begin{bmatrix}0\\0\end{bmatrix}.
+\]</div>
+<div class="arithmatex">\[
+\begin{aligned}
+s_1&amp;=4-x_1-x_2,\\
+s_2&amp;=5-2x_1-x_2,\\
+z&amp;=-3x_1-2x_2.
+\end{aligned}
+\]</div>
+<table>
+<thead>
+<tr>
+<th>基变量／行</th>
+<th style="text-align: right;"><span class="arithmatex">\(c_B\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(x_1\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(x_2\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(s_1\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(s_2\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(z\)</span></th>
+<th style="text-align: right;">右端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(s_1\)</span></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(s_2\)</span></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>检验数／目标行</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">-3</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>选择 <span class="arithmatex">\(x_1\)</span> 进基。这里采用“选最负检验数”的常见策略，但任何负检验数都可作为候选；最负不保证整体迭代最快。</p>
+<p>进基列为 <span class="arithmatex">\(p=(1,2)^T\)</span>，所以</p>
+<div class="arithmatex">\[
+s_1=4-\theta,\qquad s_2=5-2\theta.
+\]</div>
+<p>最小比值：</p>
+<div class="arithmatex">\[
+\theta^*=\min\left\{\frac41,\frac52\right\}=2.5.
+\]</div>
+<p><span class="arithmatex">\(s_2\)</span> 出基，主元是第 <span class="arithmatex">\(2\)</span> 行、第 <span class="arithmatex">\(x_1\)</span> 列的 <span class="arithmatex">\(2\)</span>。新解：</p>
+<div class="arithmatex">\[
+(x_1,x_2,s_1,s_2)=(2.5,0,1.5,0),\qquad z=-7.5.
+\]</div>
+<h3 id="112-s_1x_1">11.2 第一次换基后：<span class="arithmatex">\(s_1,x_1\)</span><a class="headerlink" href="#112-s_1x_1" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[
+B=\begin{bmatrix}1&amp;1\\0&amp;2\end{bmatrix},\qquad
+B^{-1}=\begin{bmatrix}1&amp;-1/2\\0&amp;1/2\end{bmatrix}.
+\]</div>
+<p>此时非基变量是 <span class="arithmatex">\(x_2,s_2\)</span>：</p>
+<div class="arithmatex">\[
+\beta=\begin{bmatrix}1.5\\2.5\end{bmatrix},\qquad
+T=\begin{bmatrix}0.5&amp;-0.5\\0.5&amp;0.5\end{bmatrix},\qquad
+c_B=\begin{bmatrix}0\\-3\end{bmatrix}.
+\]</div>
+<p>因此</p>
+<div class="arithmatex">\[
+\begin{aligned}
+s_1&amp;=1.5-0.5x_2+0.5s_2,\\
+x_1&amp;=2.5-0.5x_2-0.5s_2,\\
+z&amp;=-7.5-0.5x_2+1.5s_2.
+\end{aligned}
+\]</div>
+<table>
+<thead>
+<tr>
+<th>基变量／行</th>
+<th style="text-align: right;"><span class="arithmatex">\(c_B\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(x_1\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(x_2\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(s_1\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(s_2\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(z\)</span></th>
+<th style="text-align: right;">右端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(s_1\)</span></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">-0.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.5</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_1\)</span></td>
+<td style="text-align: right;">-3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2.5</td>
+</tr>
+<tr>
+<td>检验数／目标行</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-0.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">7.5</td>
+</tr>
+</tbody>
+</table>
+<p>目标行右端为 <span class="arithmatex">\(7.5\)</span>，表示当前目标值是 <span class="arithmatex">\(-7.5\)</span>。</p>
+<p><strong>为什么 <span class="arithmatex">\(x_2\)</span> 原始成本是 <span class="arithmatex">\(-2\)</span>，检验数却变成 <span class="arithmatex">\(-0.5\)</span></strong>？</p>
+<p>增加一个单位 <span class="arithmatex">\(x_2\)</span> 时，<span class="arithmatex">\(x_1\)</span> 必须减少 <span class="arithmatex">\(0.5\)</span> 单位；<span class="arithmatex">\(s_1\)</span> 也减少 <span class="arithmatex">\(0.5\)</span>，但它的目标系数为零。因此</p>
+<div class="arithmatex">\[
+r_{x_2}=\underbrace{-2}_{x_2\text{ 增加}}
++\underbrace{(-3)(-0.5)}_{x_1\text{ 减少}}=-0.5.
+\]</div>
+<p>选 <span class="arithmatex">\(x_2\)</span> 进基，其列为 <span class="arithmatex">\((0.5,0.5)^T\)</span>：</p>
+<div class="arithmatex">\[
+\theta^*=\min\left\{\frac{1.5}{0.5},\frac{2.5}{0.5}\right\}=3.
+\]</div>
+<p><span class="arithmatex">\(s_1\)</span> 出基，主元为 <span class="arithmatex">\(0.5\)</span>。新解：</p>
+<div class="arithmatex">\[
+(x_1,x_2,s_1,s_2)=(1,3,0,0),
+\qquad z=-7.5+(-0.5)\times3=-9.
+\]</div>
+<h3 id="113-x_2x_1">11.3 第二次换基后：<span class="arithmatex">\(x_2,x_1\)</span><a class="headerlink" href="#113-x_2x_1" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[
+B=\begin{bmatrix}1&amp;1\\1&amp;2\end{bmatrix},\qquad
+B^{-1}=\begin{bmatrix}2&amp;-1\\-1&amp;1\end{bmatrix}.
+\]</div>
+<p>此时非基变量是 <span class="arithmatex">\(s_1,s_2\)</span>：</p>
+<div class="arithmatex">\[
+\beta=\begin{bmatrix}3\\1\end{bmatrix},\qquad
+T=\begin{bmatrix}2&amp;-1\\-1&amp;1\end{bmatrix},\qquad
+c_B=\begin{bmatrix}-2\\-3\end{bmatrix}.
+\]</div>
+<div class="arithmatex">\[
+\begin{aligned}
+x_2&amp;=3-2s_1+s_2,\\
+x_1&amp;=1+s_1-s_2,\\
+z&amp;=-9+s_1+s_2.
+\end{aligned}
+\]</div>
+<table>
+<thead>
+<tr>
+<th>基变量／行</th>
+<th style="text-align: right;"><span class="arithmatex">\(c_B\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(x_1\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(x_2\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(s_1\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(s_2\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(z\)</span></th>
+<th style="text-align: right;">右端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(x_2\)</span></td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x_1\)</span></td>
+<td style="text-align: right;">-3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>检验数／目标行</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">9</td>
+</tr>
+</tbody>
+</table>
+<p>非基检验数都非负。更直接地，由</p>
+<div class="arithmatex">\[
+z=-9+s_1+s_2,\qquad s_1,s_2\ge0,
+\]</div>
+<p>知道任何可行解都满足 <span class="arithmatex">\(z\ge-9\)</span>，而当前解达到 <span class="arithmatex">\(-9\)</span>。因此</p>
+<div class="arithmatex">\[
+\boxed{x_1^*=1,\qquad x_2^*=3,\qquad z^*=-9.}
+\]</div>
+<h2 id="12">12. 检验数为什么也是对偶约束的松弛量<a class="headerlink" href="#12" title="Permanent link">&para;</a></h2>
+<p>对偶的行列对应、影子价格和互补松弛，详见<a href="../%E5%AF%B9%E5%81%B6%E5%8F%98%E9%87%8F%E5%BD%B1%E5%AD%90%E4%BB%B7%E6%A0%BC%E4%B8%8E%E4%BA%92%E8%A1%A5%E6%9D%BE%E5%BC%9B%E7%AC%94%E8%AE%B0/">对偶变量、影子价格与互补松弛笔记</a>。</p>
+<p>定义当前基产生的乘子</p>
+<div class="arithmatex">\[
+\pi=B^{-T}c_B,
+\qquad\text{即}\qquad B^T\pi=c_B.
+\]</div>
+<p>于是</p>
+<div class="arithmatex">\[
+\boxed{r_j=c_j-a_j^T\pi.}
+\]</div>
+<p>等式标准形的对偶为</p>
+<div class="arithmatex">\[
+\max b^T\pi\quad\text{s.t. }A^T\pi\le c,\quad\pi\text{ 自由}.
+\]</div>
+<p>所有检验数非负等价于 <span class="arithmatex">\(A^T\pi\le c\)</span>，说明当前乘子对偶可行。对任何原可行解：</p>
+<div class="arithmatex">\[
+c^Tx\ge\pi^TAx=\pi^Tb.
+\]</div>
+<p>当前基解则满足</p>
+<div class="arithmatex">\[
+z_B=c_B^TB^{-1}b=\pi^Tb.
+\]</div>
+<p>因此，“基可行 + 检验数非负”给出了原、对偶可行且目标相等的最优性证书。非最优基也能产生 <span class="arithmatex">\(\pi\)</span>，但它不一定对偶可行。</p>
+<p>基变量检验数恒为零，因为 <span class="arithmatex">\(\pi^TB=c_B^T\)</span>。这不是最优的充分理由，还必须检查非基变量。</p>
+<h2 id="13">13. 初始可行基、退化与完整算法<a class="headerlink" href="#13" title="Permanent link">&para;</a></h2>
+<h3 id="131">13.1 怎样找到初始基<a class="headerlink" href="#131" title="Permanent link">&para;</a></h3>
+<p>若所有原约束都是 <span class="arithmatex">\(\le\)</span> 型，且右端非负，加入松弛变量后通常可以直接选松弛变量为初始基。</p>
+<p>其他情况下可用两阶段法。先把负右端的等式整体乘以 <span class="arithmatex">\(-1\)</span>，必要时引入人工变量：</p>
+<ul>
+<li>第一阶段：最小化人工变量之和，记目标为 <span class="arithmatex">\(w\)</span>。</li>
+<li>若第一阶段最优值 <span class="arithmatex">\(w^*&gt;0\)</span>，原问题不可行。</li>
+<li>若 <span class="arithmatex">\(w^*=0\)</span>，原问题可行；将仍在基中的零值人工变量尽量换出，必要时删除冗余行，移除人工变量，恢复原目标并重新计算检验数。</li>
+<li>第二阶段：用得到的基可行解优化原目标。</li>
+</ul>
+<p>人工变量的作用是寻找可行起点，不能把第一阶段目标误当作原问题目标。</p>
+<h3 id="132">13.2 原始单纯形法流程<a class="headerlink" href="#132" title="Permanent link">&para;</a></h3>
+<ol>
+<li>找到基可行解，确保 <span class="arithmatex">\(\beta=B^{-1}b\ge0\)</span>。</li>
+<li>计算 <span class="arithmatex">\(r_j=c_j-c_B^TB^{-1}a_j\)</span>。</li>
+<li>若所有非基 <span class="arithmatex">\(r_j\ge0\)</span>，当前解最优，停止。</li>
+<li>选一个 <span class="arithmatex">\(r_j&lt;0\)</span> 的非基变量进基。</li>
+<li>计算 <span class="arithmatex">\(p=B^{-1}a_j\)</span>。</li>
+<li>若 <span class="arithmatex">\(p_i\le0\)</span> 对所有行成立，则目标向下无界，停止。</li>
+<li>否则计算 <span class="arithmatex">\(\theta^*=\min_{p_i&gt;0}\beta_i/p_i\)</span>，确定出基变量。</li>
+<li>换基、更新解与检验数，回到第 2 步。</li>
+</ol>
+<p>退化时可能连续发生零步长换基，甚至在不合适的选基规则下循环。Bland 规则是一种防循环方法：进基时从负检验数变量中选原下标最小者；出基的最小比值并列时，选原下标最小的基变量。</p>
+<h2 id="14">14. 怎样更快地理解与复习<a class="headerlink" href="#14" title="Permanent link">&para;</a></h2>
+<h3 id="141">14.1 按三个问题读表<a class="headerlink" href="#141" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>看哪里</th>
+<th>判断方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>当前解是什么？</td>
+<td>基变量标签和约束右端</td>
+<td>非基变量为零，基变量等于右端</td>
+</tr>
+<tr>
+<td>哪个变量值得增加？</td>
+<td>检验数行</td>
+<td>最小化选择负检验数</td>
+</tr>
+<tr>
+<td>增加到哪里停？</td>
+<td>进基列和约束右端</td>
+<td>仅对正列元素做最小比值</td>
+</tr>
+</tbody>
+</table>
+<p>不要一开始就把整张表当作一堆消元数字。先读出“当前解、目标变化率、可行步长”，再做换基。</p>
+<h3 id="142">14.2 一个变量增加，分别看两个后果<a class="headerlink" href="#142" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[
+\Delta x_B=-B^{-1}a_j\theta,
+\qquad \Delta z=r_j\theta.
+\]</div>
+<p>前者回答“其他变量被迫怎样动”，后者回答“合计成本怎样变”。这是理解每一列和检验数的最快入口。</p>
+<h3 id="143">14.3 常见误区<a class="headerlink" href="#143" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>容易混淆的说法</th>
+<th>正确说法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基变量一定为正</td>
+<td>基变量可以为零，这是退化</td>
+</tr>
+<tr>
+<td>看原始成本 <span class="arithmatex">\(c_j\)</span> 就能选进基变量</td>
+<td>要看配套调整后的检验数 <span class="arithmatex">\(r_j\)</span></td>
+</tr>
+<tr>
+<td>最小化要求所有系数为正</td>
+<td>要求当前基可行且非基检验数非负；约束系数可以为负</td>
+</tr>
+<tr>
+<td>比值越小越不好</td>
+<td>比值最小者先到零，必须用它限制步长</td>
+</tr>
+<tr>
+<td>所有行都要做比值</td>
+<td>只对进基列中的正元素做比值</td>
+</tr>
+<tr>
+<td>负检验数一定立刻降低目标</td>
+<td>还要有正步长，退化时步长可能为零</td>
+</tr>
+<tr>
+<td>零检验数一定存在另一个最优解</td>
+<td>还需能走正步长；若当前解已最优，才得到另一个最优解</td>
+</tr>
+<tr>
+<td>表中每行始终是原来那项资源</td>
+<td>换基后的行通常是原约束的线性组合</td>
+</tr>
+<tr>
+<td>最优条件记成“正”就够了</td>
+<td>必须先核对检验数定义，且允许等于零</td>
+</tr>
+<tr>
+<td>目标行右端就是当前目标值</td>
+<td>本笔记存的是 <span class="arithmatex">\(-z_B\)</span>，先核对表的约定</td>
+</tr>
+</tbody>
+</table>
+<h3 id="144">14.4 复习时应能自行推导的四个式子<a class="headerlink" href="#144" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[
+\boxed{
+\begin{aligned}
+x_B&amp;=B^{-1}b-B^{-1}Nx_N,\\
+z&amp;=c_B^TB^{-1}b+(c_N^T-c_B^TB^{-1}N)x_N,\\
+r_j&amp;=c_j-c_B^TB^{-1}a_j,\\
+\theta^*&amp;=\min_{i:(B^{-1}a_j)_i&gt;0}
+\frac{(B^{-1}b)_i}{(B^{-1}a_j)_i}.
+\end{aligned}}
+\]</div>
+<p>前两个式子通过解约束、代目标得到；第三个是目标中的净系数；第四个来自基变量保持非负。理解来源以后，正负号和表格操作就不必孤立背诵。</p>
+<h2 id="15">15. 自测题<a class="headerlink" href="#15" title="Permanent link">&para;</a></h2>
+<ol>
+<li>为什么必须让 <span class="arithmatex">\(B\)</span> 可逆？它与当前解可行是同一件事吗？</li>
+<li>为什么基变量的检验数一定为零，但不能据此宣布最优？</li>
+<li>不背公式，怎样从目标函数代入推导出 <span class="arithmatex">\(r_j\)</span>？</li>
+<li>为什么最小比值只看进基列的正元素？</li>
+<li>若 <span class="arithmatex">\(r_j&lt;0\)</span> 而最小比值为零，这轮的解、基和目标分别发生什么变化？</li>
+<li>为什么所有非基检验数非负能够证明全局最优？</li>
+<li>在例题第一轮换基后，为什么 <span class="arithmatex">\(x_2\)</span> 的检验数是 <span class="arithmatex">\(-0.5\)</span>？</li>
+<li>为什么最终表右端最后一个数字是 <span class="arithmatex">\(9\)</span>，而最优目标值是 <span class="arithmatex">\(-9\)</span>？</li>
+</ol>
+<p>回答这些问题时，优先从 <span class="arithmatex">\(x_B=\beta-Tx_N\)</span> 与 <span class="arithmatex">\(z=z_B+r_N^Tx_N\)</span> 两条主线出发。</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; cjs
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.top", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.path", "navigation.prune", "navigation.instant", "navigation.instant.progress", "toc.follow", "navigation.tracking", "content.code.copy", "content.code.select", "content.code.annotate", "content.action.edit", "content.action.view"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
