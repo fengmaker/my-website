@@ -1,0 +1,211 @@
+<div id="operator-norm-explainer">
+  <h2>矩阵是“变形机器”：看一支单位箭头怎样被拉伸</h2>
+
+  <div class="viz-controls">
+    <label class="form-label" for="opnorm-angle">
+      输入方向 θ：<span id="opnorm-angle-value" class="tabular-nums">0°</span>
+      <input id="opnorm-angle" class="form-range" type="range" min="0" max="360" step="1" value="0">
+    </label>
+    <label class="form-check form-switch">
+      <input id="opnorm-rotate" class="form-check-input" type="checkbox">
+      <span class="form-check-label">输出后再旋转 90°</span>
+    </label>
+  </div>
+
+  <div class="opnorm-grid">
+    <section class="opnorm-panel" aria-labelledby="opnorm-input-title">
+      <h3 id="opnorm-input-title">输入：所有长度为 1 的向量</h3>
+      <svg id="opnorm-input-svg" role="img" aria-label="单位圆和可调方向的输入向量"></svg>
+    </section>
+    <section class="opnorm-panel" aria-labelledby="opnorm-output-title">
+      <h3 id="opnorm-output-title">输出：A = diag(3, 1)</h3>
+      <svg id="opnorm-output-svg" role="img" aria-label="单位圆经过矩阵后形成的椭圆和输出向量"></svg>
+    </section>
+  </div>
+
+  <div class="opnorm-readout" aria-live="polite">
+    <span>当前：‖x‖₂ = 1</span>
+    <span>‖Ax‖₂ = <strong id="opnorm-stretch" class="tabular-nums">3.000</strong></span>
+    <span>最大：‖A‖₂ = 3</span>
+    <span>全部元素：‖A‖F = √10 ≈ 3.162</span>
+  </div>
+</div>
+
+<style>
+  #operator-norm-explainer {
+    color: var(--foreground);
+    width: 100%;
+  }
+  #operator-norm-explainer .viz-controls {
+    align-items: end;
+    margin-block: 12px 8px;
+  }
+  #operator-norm-explainer .form-label {
+    flex: 1 1 320px;
+    margin: 0;
+  }
+  #operator-norm-explainer .form-range {
+    width: 100%;
+    margin-top: 6px;
+  }
+  #operator-norm-explainer .opnorm-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  #operator-norm-explainer .opnorm-panel {
+    min-width: 0;
+  }
+  #operator-norm-explainer .opnorm-panel h3 {
+    margin-bottom: 4px;
+  }
+  #operator-norm-explainer svg {
+    display: block;
+    width: 100%;
+    min-height: 250px;
+  }
+  #operator-norm-explainer .opnorm-readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 8px;
+    color: var(--foreground);
+  }
+  #operator-norm-explainer .opnorm-axis {
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+  #operator-norm-explainer .opnorm-shape {
+    fill: color-mix(in srgb, var(--viz-series-1) 10%, transparent);
+    stroke: var(--viz-series-1);
+    stroke-width: 2;
+  }
+  #operator-norm-explainer .opnorm-vector {
+    stroke: var(--viz-series-2);
+    stroke-width: 3;
+  }
+  #operator-norm-explainer .opnorm-point {
+    fill: var(--viz-series-2);
+  }
+  #operator-norm-explainer .opnorm-label {
+    fill: var(--foreground);
+    font-size: 12px;
+  }
+  #operator-norm-explainer .opnorm-muted {
+    fill: var(--muted-foreground);
+    font-size: 12px;
+  }
+  @media (max-width: 560px) {
+    #operator-norm-explainer .opnorm-grid {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById('operator-norm-explainer');
+  const angleInput = root.querySelector('#opnorm-angle');
+  const angleValue = root.querySelector('#opnorm-angle-value');
+  const rotateInput = root.querySelector('#opnorm-rotate');
+  const stretchValue = root.querySelector('#opnorm-stretch');
+  const inputSvg = root.querySelector('#opnorm-input-svg');
+  const outputSvg = root.querySelector('#opnorm-output-svg');
+
+  const saved = window.openai?.widgetState?.privateContent;
+  if (saved && Number.isFinite(Number(saved.angle))) angleInput.value = String(saved.angle);
+  if (saved && typeof saved.rotated === 'boolean') rotateInput.checked = saved.rotated;
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const make = (name, attrs, text) => {
+    const el = document.createElementNS(svgNS, name);
+    Object.entries(attrs || {}).forEach(([key, value]) => el.setAttribute(key, String(value)));
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+
+  function drawAxes(svg, cx, cy, radius, scaleMax) {
+    svg.appendChild(make('line', {x1: cx - radius, y1: cy, x2: cx + radius, y2: cy, class: 'opnorm-axis'}));
+    svg.appendChild(make('line', {x1: cx, y1: cy - radius, x2: cx, y2: cy + radius, class: 'opnorm-axis'}));
+    svg.appendChild(make('text', {x: cx + radius - 12, y: cy - 7, class: 'opnorm-muted'}, `+${scaleMax}`));
+    svg.appendChild(make('text', {x: cx + 7, y: cy - radius + 14, class: 'opnorm-muted'}, `+${scaleMax}`));
+  }
+
+  function draw() {
+    const deg = Number(angleInput.value);
+    const theta = deg * Math.PI / 180;
+    const rotated = rotateInput.checked;
+    const x1 = Math.cos(theta);
+    const x2 = Math.sin(theta);
+    const rawY1 = 3 * x1;
+    const rawY2 = x2;
+    const y1 = rotated ? -rawY2 : rawY1;
+    const y2 = rotated ? rawY1 : rawY2;
+    const stretch = Math.hypot(rawY1, rawY2);
+
+    angleValue.textContent = `${deg}°`;
+    stretchValue.textContent = stretch.toFixed(3);
+
+    const inputWidth = Math.max(280, Math.round(inputSvg.getBoundingClientRect().width || 340));
+    const outputWidth = Math.max(280, Math.round(outputSvg.getBoundingClientRect().width || 340));
+    const height = 250;
+
+    inputSvg.replaceChildren();
+    inputSvg.setAttribute('viewBox', `0 0 ${inputWidth} ${height}`);
+    const icx = inputWidth / 2;
+    const icy = 126;
+    const ir = Math.min(88, inputWidth / 2 - 28);
+    drawAxes(inputSvg, icx, icy, ir + 14, 1);
+    inputSvg.appendChild(make('circle', {cx: icx, cy: icy, r: ir, class: 'opnorm-shape'}));
+    const ix = icx + ir * x1;
+    const iy = icy - ir * x2;
+    inputSvg.appendChild(make('line', {x1: icx, y1: icy, x2: ix, y2: iy, class: 'opnorm-vector'}));
+    inputSvg.appendChild(make('circle', {cx: ix, cy: iy, r: 5, class: 'opnorm-point'}));
+    inputSvg.appendChild(make('text', {x: 10, y: height - 12, class: 'opnorm-label'}, '滑动 θ：箭头始终在单位圆上，长度恒为 1'));
+
+    outputSvg.replaceChildren();
+    outputSvg.setAttribute('viewBox', `0 0 ${outputWidth} ${height}`);
+    const ocx = outputWidth / 2;
+    const ocy = 126;
+    const unit = Math.min(31, (outputWidth / 2 - 26) / 3.3);
+    drawAxes(outputSvg, ocx, ocy, unit * 3.3, 3);
+    outputSvg.appendChild(make('ellipse', {
+      cx: ocx,
+      cy: ocy,
+      rx: rotated ? unit : 3 * unit,
+      ry: rotated ? 3 * unit : unit,
+      class: 'opnorm-shape'
+    }));
+    const ox = ocx + unit * y1;
+    const oy = ocy - unit * y2;
+    outputSvg.appendChild(make('line', {x1: ocx, y1: ocy, x2: ox, y2: oy, class: 'opnorm-vector'}));
+    outputSvg.appendChild(make('circle', {cx: ox, cy: oy, r: 5, class: 'opnorm-point'}));
+    const transformLabel = rotated ? '旋转只改变方向：箭头长度不变' : 'A 把横向放大 3 倍、纵向保持不变';
+    outputSvg.appendChild(make('text', {x: 10, y: height - 12, class: 'opnorm-label'}, transformLabel));
+  }
+
+  function saveState() {
+    window.openai?.setWidgetState?.({
+      modelContent: {angle: Number(angleInput.value), rotated: rotateInput.checked},
+      privateContent: {angle: Number(angleInput.value), rotated: rotateInput.checked}
+    }).catch(() => {});
+  }
+
+  angleInput.addEventListener('input', draw);
+  angleInput.addEventListener('change', saveState);
+  rotateInput.addEventListener('change', () => {
+    draw();
+    saveState();
+  });
+  window.addEventListener('openai:set_globals', event => {
+    const state = event.detail?.globals?.widgetState?.privateContent;
+    if (!state) return;
+    if (Number.isFinite(Number(state.angle))) angleInput.value = String(state.angle);
+    if (typeof state.rotated === 'boolean') rotateInput.checked = state.rotated;
+    draw();
+  });
+  new ResizeObserver(draw).observe(root);
+  draw();
+})();
+</script>

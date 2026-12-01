@@ -1,3 +1,10 @@
+---
+tags:
+  - JSP
+  - 精确算法
+  - CP-SAT
+---
+
 # 第 11 节：下界与精确求解——B&B、MILP 与 CP/CP-SAT
 
 状态：本轮审校完成，待用户 review。<br>

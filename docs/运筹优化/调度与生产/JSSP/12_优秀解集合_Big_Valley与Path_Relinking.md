@@ -1,3 +1,8 @@
+---
+tags:
+  - JSP
+---
+
 # 第 12 节：优秀解集合、Big Valley、Path Relinking 与混合搜索
 
 状态：本轮审校完成，待用户 review。<br>
