@@ -117,4 +117,4 @@ python -m vrptw validate .\data\C101.txt .\runs\website-C101\solution.json
 
 需按[运行说明](https://github.com/fengmaker/vrptw_slover/blob/9fe59ad51b9533f00bb8efe097143ad0fa5ba8ef/benchmarks/four_solver/README.md)准备 native 扩展、本地 PyVRP 构建、对应解释器和 Gurobi 许可证，并显式调整机器上的路径。只重算已保存 CSV 的汇总无需重跑搜索，标准库脚本入口与参数见同一说明；不要以一次新的运行覆盖原始档案。
 
-返回[个人作品集](index.md)，问题模型见 [VRPTW 专题](../路径规划/VRPTW/总笔记.md)，结果来源与文件哈希见[来源清单](../../assets/projects/provenance.json)。
+返回[个人作品集](../../index.md#selected-work)，问题模型见 [VRPTW 专题](../路径规划/VRPTW/总笔记.md)，结果来源与文件哈希见[来源清单](../../assets/projects/provenance.json)。

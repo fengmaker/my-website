@@ -1,6 +1,6 @@
 ---
-title: 首页
-description: cjs 的运筹优化作品集，收录车辆路径、机器重分配与多商品网络设计的实现和实验。
+title: 作品集
+description: cjs 的运筹优化项目、课程复现和学习笔记。
 hide:
   - navigation
   - toc
@@ -8,45 +8,13 @@ hide:
 
 <div class="portfolio-home" markdown="1">
 
-<section class="portfolio-hero" aria-labelledby="portfolio-title" markdown="1">
-<div class="portfolio-intro" markdown="1">
+# 作品集 { #portfolio-title }
 
-# 把运筹模型写成可验证的求解器 { #portfolio-title }
+我是 cjs，这里记录做过的运筹优化项目、课程复现和学习笔记。
 
-我是 cjs，关注车辆路径与资源分配。我实现求解器，用独立的校验程序检查输出，再以固定预算和基线对照评估解质量。
-
-<div class="portfolio-actions" markdown="1">
-[看 VRPTW 项目](运筹优化/项目与实验复现/VRPTW-Solver.md){ .md-button .md-button--primary }
-[浏览作品集](运筹优化/项目与实验复现/index.md){ .portfolio-text-link }
-</div>
-
-</div>
-<figure class="portfolio-route" markdown="1">
-
-![Solomon RC108 实例的 12 条配送路线，以中心方形为仓库，覆盖 100 个客户](assets/projects/vrptw/RC108-routes.png){ width=1200 height=1050 }
-
-<figcaption markdown="1">
-我的 VRPTW 求解器输出 · Solomon RC108 · 0.5 秒预算
-</figcaption>
-</figure>
-</section>
-
-## 代表项目 { #selected-work }
+## 项目与实验 { #selected-work }
 
 <div class="portfolio-projects" markdown="1">
-
-<article class="portfolio-project" markdown="1">
-<div markdown="1">
-### [VRPTW Solver](运筹优化/项目与实验复现/VRPTW-Solver.md)
-
-带时间窗的车辆路径
-</div>
-<div markdown="1">
-自研可行 ILS，将局部搜索热点迁移到 C++。在 0.5 秒和 5 秒两档预算下，自研求解器均在 56 个 Solomon 实例上返回完整可行解。
-
-[四求解器对照 · 448 条运行记录](assets/projects/vrptw/four-solver-runs.csv)
-</div>
-</article>
 
 <article class="portfolio-project" markdown="1">
 <div markdown="1">
@@ -55,9 +23,22 @@ hide:
 机器重分配
 </div>
 <div markdown="1">
-实现增量移动评估、全量校验与受限 CP-SAT 修复。在一秒请求预算的归档实验中，Relocate 和 VND 的平均成本改善率均高于自适应 ALNS。
+实现增量移动评估、全量校验和受限 CP-SAT 修复，并比较几种搜索方法在短预算下的表现。
 
-[六种主方法与消融 · 660 条观察记录](assets/projects/gmrp/m7-observations.csv)
+[实验记录 CSV](assets/projects/gmrp/m7-observations.csv){ aria-label="GMRP-ALNS 实验记录 CSV" }
+</div>
+</article>
+
+<article class="portfolio-project" markdown="1">
+<div markdown="1">
+### [VRPTW Solver](运筹优化/项目与实验复现/VRPTW-Solver.md)
+
+带时间窗的车辆路径
+</div>
+<div markdown="1">
+用迭代局部搜索求解 Solomon 实例，以独立程序校验路线，并用 C++ 实现局部搜索的热点。
+
+[实验记录 CSV](assets/projects/vrptw/four-solver-runs.csv){ aria-label="VRPTW Solver 实验记录 CSV" }
 </div>
 </article>
 
@@ -68,9 +49,9 @@ hide:
 定量分析课程复现
 </div>
 <div markdown="1">
-对照弧流、全路径和分支定价三种精确方法。36 个合成实例均经独立验解，三种方法逐例得到相同的最优目标。
+在合成实例上对照弧流、全路径和分支定价三种精确方法，比较最优目标与求解耗时。
 
-[三种方法 · 108 条运行记录](运筹优化/项目与实验复现/E05-NDSR/assets/results.csv)
+[实验记录 CSV](运筹优化/项目与实验复现/E05-NDSR/assets/results.csv){ aria-label="E05 多商品网络设计实验记录 CSV" }
 </div>
 </article>
 
