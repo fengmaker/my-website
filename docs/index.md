@@ -1,40 +1,87 @@
-# cjs 的学习笔记
+---
+title: 首页
+description: cjs 的运筹优化作品集，收录车辆路径、机器重分配与多商品网络设计的实现和实验。
+hide:
+  - navigation
+  - toc
+---
 
-这里记录我学习运筹优化、练习算法和调整学习方法的过程。笔记重在写清楚：问题是什么、思路为什么成立、代码的边界在哪里。
+<div class="portfolio-home" markdown="1">
 
-## 个人项目
+<section class="portfolio-hero" aria-labelledby="portfolio-title" markdown="1">
+<div class="portfolio-intro" markdown="1">
 
-<div class="grid cards" markdown>
+# 把运筹模型写成可验证的求解器 { #portfolio-title }
 
-- **GMRP-ALNS · 机器重分配**
+我是 cjs，关注车辆路径与资源分配。我实现求解器，用独立的校验程序检查输出，再以固定预算和基线对照评估解质量。
 
-    ALNS、增量状态与受限 CP-SAT 修复，完成 660 条冻结实验观察，保留短预算负面结果和超时分析。
+<div class="portfolio-actions" markdown="1">
+[看 VRPTW 项目](运筹优化/项目与实验复现/VRPTW-Solver.md){ .md-button .md-button--primary }
+[浏览作品集](运筹优化/项目与实验复现/index.md){ .portfolio-text-link }
+</div>
 
-    [查看项目与真实实验](运筹优化/项目与实验复现/GMRP-ALNS.md)
+</div>
+<figure class="portfolio-route" markdown="1">
 
-- **VRPTW Solver · 时间窗路径优化**
+![Solomon RC108 实例的 12 条配送路线，以中心方形为仓库，覆盖 100 个客户](assets/projects/vrptw/RC108-routes.png){ width=1200 height=1050 }
 
-    可行 ILS 与 C++ 局部搜索，56 个 Solomon 实例的四求解器对照，附结果表、路线图与复现入口。
+<figcaption markdown="1">
+我的 VRPTW 求解器输出 · Solomon RC108 · 0.5 秒预算
+</figcaption>
+</figure>
+</section>
 
-    [查看项目与真实实验](运筹优化/项目与实验复现/VRPTW-Solver.md)
+## 代表项目 { #selected-work }
+
+<div class="portfolio-projects" markdown="1">
+
+<article class="portfolio-project" markdown="1">
+<div markdown="1">
+### [VRPTW Solver](运筹优化/项目与实验复现/VRPTW-Solver.md)
+
+带时间窗的车辆路径
+</div>
+<div markdown="1">
+自研可行 ILS，将局部搜索热点迁移到 C++。在 0.5 秒和 5 秒两档预算下，自研求解器均在 56 个 Solomon 实例上返回完整可行解。
+
+[四求解器对照 · 448 条运行记录](assets/projects/vrptw/four-solver-runs.csv)
+</div>
+</article>
+
+<article class="portfolio-project" markdown="1">
+<div markdown="1">
+### [GMRP-ALNS](运筹优化/项目与实验复现/GMRP-ALNS.md)
+
+机器重分配
+</div>
+<div markdown="1">
+实现增量移动评估、全量校验与受限 CP-SAT 修复。在一秒请求预算的归档实验中，Relocate 和 VND 的平均成本改善率均高于自适应 ALNS。
+
+[六种主方法与消融 · 660 条观察记录](assets/projects/gmrp/m7-observations.csv)
+</div>
+</article>
+
+<article class="portfolio-project" markdown="1">
+<div markdown="1">
+### [E05 多商品网络设计](运筹优化/项目与实验复现/E05-NDSR/index.md)
+
+定量分析课程复现
+</div>
+<div markdown="1">
+对照弧流、全路径和分支定价三种精确方法。36 个合成实例均经独立验解，三种方法逐例得到相同的最优目标。
+
+[三种方法 · 108 条运行记录](运筹优化/项目与实验复现/E05-NDSR/assets/results.csv)
+</div>
+</article>
 
 </div>
 
-[浏览完整作品集](运筹优化/项目与实验复现/index.md)
+## 学习笔记 { #notes }
 
-## 从这里开始
+<ul class="portfolio-notes" markdown="1">
+<li markdown="1">[运筹优化知识库](index/or_index.md) 按建模、方法、问题和工程实现阅读。</li>
+<li markdown="1">[问题—算法索引](运筹优化/学习地图/问题算法索引.md) 从路径、调度、网络流等问题反查模型与方法。</li>
+<li markdown="1">[算法笔记](index/algorithm_introduction.md) 查动态规划、图论、回溯和数据结构的题型与例子。</li>
+</ul>
 
-| 方向 | 适合先读 | 主要内容 |
-| --- | --- | --- |
-| 运筹优化 | [运筹优化学习地图](index/or_index.md) | 按理论、算法、问题、工程、项目与资料六个模块查找笔记。 |
-| 算法练习 | [算法笔记导读](index/algorithm_introduction.md) | 动态规划、图论、二分、回溯和数据结构中的常见模型。 |
-| 个人成长 | [个人成长](个人成长/index.md) | 学习、复盘以及维持稳定节奏的方法。 |
-
-## 推荐阅读路线
-
-- 想了解路径优化：先读 [路径规划问题谱系](运筹优化/路径规划/问题谱系.md)，再读 [TSP 的 DFJ / MTZ 模型](运筹优化/路径规划/TSP/第一阶段.md)、[CVRP 容量模型](运筹优化/路径规划/CVRP/第一阶段.md) 和 [VRPTW 模型建立](运筹优化/路径规划/VRPTW/模型建立.md)。
-- 想按方法查应用：使用[问题—算法索引](运筹优化/学习地图/问题算法索引.md)或[标签索引](运筹优化/资料库与面试/标签索引.md)。
-- 想复习动态规划：从 [DP 入门](算法笔记/动态规划/入门.md) 开始，再看 [0-1 背包](算法笔记/动态规划/0-1背包.md) 与 [网格图 DP](算法笔记/动态规划/网格图dp.md)。
-- 想按题型找思路：使用页面顶部的搜索，输入题号或关键词。
-
-这些文章是持续整理的学习笔记。遇到具体题目时，请结合题目约束和边界条件阅读代码。
+</div>

@@ -8,9 +8,11 @@ search:
   boost: 2
 ---
 
-# VRPTW Solver：从独立校验到原生局部搜索
+# VRPTW Solver · 时间窗车辆路径
 
-**已完成：M0～M12。** 为标准 Solomon VRPTW 实现解析与独立验证、可行构造、限预算减车、局部搜索、ILS、批量报告、分阶段诊断和 C++17 / pybind11 热点后端。求解运行不依赖 PyVRP；PyVRP、OR-Tools 和 Gurobi 用作独立实验对照。
+我实现了一个从 Solomon 实例到可校验路线的求解器。Python 负责构造、减车与修复，C++17 承担局部搜索热点，独立的 Validator 核对每个解的容量、时间窗、客户覆盖与成本。项目完成 M0～M12，另用 PyVRP、OR-Tools 和 Gurobi 做对照。
+
+**在 0.5 秒与 5 秒两档预算下，自研均返回 56/56 个完整可行解。** 将预算从 0.5 秒提高到 5 秒后，11 例减车、39 例在相同车数下缩短距离、6 例持平。
 
 [GitHub 仓库](https://github.com/fengmaker/vrptw_slover) · [固定版本 README](https://github.com/fengmaker/vrptw_slover/blob/9fe59ad51b9533f00bb8efe097143ad0fa5ba8ef/README.md) · [四方汇总 CSV](../../assets/projects/vrptw/four-solver-summary.csv) · [逐次记录 CSV](../../assets/projects/vrptw/four-solver-runs.csv)
 

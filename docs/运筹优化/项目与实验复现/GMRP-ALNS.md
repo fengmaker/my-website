@@ -9,9 +9,11 @@ search:
   boost: 2
 ---
 
-# GMRP-ALNS：机器重分配与短预算实验
+# GMRP-ALNS · 机器重分配
 
-**已完成：v1.0.0 研究发布，M0～M8。** 面向 ROADEF/EURO Challenge 2012 的 Machine Reassignment Problem，完成解析器、独立全量校验、增量状态、局部搜索、ALNS 与受限 CP-SAT 修复，并建立冻结协议、原始记录与报告再生流程。
+我为 ROADEF/EURO Challenge 2012 机器重分配问题实现了增量状态、局部搜索、ALNS 和受限 CP-SAT 修复。增量引擎负责快速试探和回滚，全量校验程序独立核对搜索输出。项目完成 M0～M8，并发布 v1.0.0。
+
+**一秒请求预算下，Relocate 和 VND 的平均成本改善率高于自适应 ALNS。** 660 条归档观察中有 208 次超容差，结果表保留了这些运行及实际耗时。
 
 [GitHub 仓库](https://github.com/fengmaker/GMRP-ALNS) · [结果观察表](../../assets/projects/gmrp/m7-observations.csv) · [主方法汇总](../../assets/projects/gmrp/m7-methods.csv) · [来源与 SHA-256](../../assets/projects/provenance.json)
 
